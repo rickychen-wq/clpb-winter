@@ -65,7 +65,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 .hero p{color:var(--mute);margin:12px 0 0;font:500 16px "Noto Sans TC"}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 12px}
 .fact{--r:22px;padding:14px 6px 12px;text-align:center}
-.fact b{display:block;font:900 24px/1.2 Orbitron;color:var(--ink)}
+.fact b{display:block;font:900 24px/1.2 Orbitron;color:var(--ink);white-space:nowrap}
 .fact b em{font:700 13px "Noto Sans TC";font-style:normal;color:var(--mute);margin-left:2px}
 .fact span{font:500 13px "Noto Sans TC";color:var(--mute)}
 .fact.cy b{color:var(--cy);text-shadow:0 0 14px rgba(63,199,255,.5)}
@@ -421,7 +421,7 @@ const V_={
     <p>以球會友，一戰高下！壢中生、外校朋友都歡迎</p>
    </div>
    <div class="facts">
-    <div class="fact glass frost cy"><b>${esc(GAME.date)}<em>（${GAME.dow}）</em></b><span>比賽日</span></div>
+    <div class="fact glass frost cy"><b>${esc(GAME.date)}</b><span>比賽日</span></div>
     <div class="fact glass frost"><b>13–17</b><span>比賽時間</span></div>
     <div class="fact glass frost gold"><b>${GAME.fee}<em>元</em></b><span>當天現場繳</span></div>
    </div>
