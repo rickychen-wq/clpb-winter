@@ -1,0 +1,57 @@
+rules_version = '2';
+// 撞球社寒假友誼賽：報名系統安全規則
+// - 報名者不用登入：只能「新增」自己的報名，不能讀、不能改
+// - 後台（admin@clpb-winter.app）可以讀寫全部
+// - 1/5 23:59:59（台灣時間）之後自動不能報名
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@clpb-winter.app'; }
+    function open() { return request.time < timestamp.date(2027, 1, 5) + duration.value(16, 'h'); }
+    function counter() { return /databases/$(database)/documents/meta/counter; }
+    function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
+
+    // 報名編號計數器：每次只能 +1
+    match /meta/counter {
+      allow read: if true;
+      allow update: if isAdmin() || (open()
+        && request.resource.data.keys().hasOnly(['n'])
+        && request.resource.data.n == resource.data.n + 1);
+      allow create, delete: if isAdmin();
+    }
+
+    function validReg(key, d) {
+      return d.keys().hasOnly(['no', 'type', 'name', 'cls', 'seat', 'phone', 'at', 'paid'])
+        && d.keys().hasAll(['no', 'type', 'name', 'at', 'paid'])
+        && d.paid == false
+        && d.no is int
+        && d.no == get(counter()).data.n + 1
+        && getAfter(counter()).data.n == d.no
+        && str(d.name, 2, 20)
+        && d.at is number
+        && ((d.type == 's' && str(d.cls, 3, 4) && str(d.seat, 1, 2) && key == 's' + d.cls + '-' + d.seat
+              && existsAfter(/databases/$(database)/documents/secret/$(key)))
+          || (d.type == 'o' && str(d.phone, 10, 10) && d.phone.matches('^09[0-9]{8}$') && key == 'o' + d.phone));
+    }
+
+    // 報名名單（壢中生的 key = s班級-座號；外校 = o手機）
+    match /regs/{key} {
+      allow read, update, delete: if isAdmin();
+      allow create: if open() && validReg(key, request.resource.data);
+    }
+
+    // 保險資料＋家長簽名（只有後台讀得到）
+    match /secret/{key} {
+      allow read, update, delete: if isAdmin();
+      allow create: if open()
+        && request.resource.data.keys().hasOnly(['email', 'idno', 'birth', 'parent', 'sig', 'sigAt'])
+        && str(request.resource.data.email, 3, 100)
+        && str(request.resource.data.idno, 10, 10)
+        && str(request.resource.data.birth, 6, 10)
+        && str(request.resource.data.parent, 2, 20)
+        && str(request.resource.data.sig, 100, 400000)
+        && !exists(/databases/$(database)/documents/regs/$(key))
+        && existsAfter(/databases/$(database)/documents/regs/$(key))
+        && getAfter(/databases/$(database)/documents/regs/$(key)).data.type == 's';
+    }
+  }
+}

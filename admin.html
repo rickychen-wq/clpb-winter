@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070F">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>try{if(/Line\/\d/.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search)){var u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}}catch(e){}</script>
+<title>寒假友誼賽｜報名後台</title>
+<meta name="claude:search" content="撞球社寒假友誼賽的報名後台。用密碼登入後看所有報名者，搜尋編號或姓名，當天收 300 元報名費時按已收款並產生登入 PIN，查看保險資料和家長簽名，下載同意書、匯出 Excel。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04070F;--cy:#3FC7FF;--gold:#FFD37A;--red:#FF4D6A;--ink:#EEF5FF;--mute:#93A9C6;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 Rajdhani,"Noto Sans TC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3,h4{margin:0;line-height:1.15}
+.o{font-family:Orbitron,Rajdhani,sans-serif;letter-spacing:.04em}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+#aur{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bg::before{content:"";position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#04070F,rgba(4,7,15,.55) 6%,rgba(4,7,15,0) 15%,rgba(4,7,15,0) 85%,rgba(4,7,15,.55) 94%,#04070F),radial-gradient(130% 95% at 50% 38%,transparent 52%,rgba(0,0,0,.6))}
+.glass{position:relative;border-radius:var(--r,24px);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 36%,rgba(255,255,255,.015) 64%,rgba(255,255,255,.06)),rgba(14,26,52,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.34)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(160,228,255,.62),rgba(160,228,255,.08) 28%,rgba(255,255,255,0) 50%,rgba(255,211,122,.1) 74%,rgba(255,211,122,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.frost{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.view.enter .rz{animation:rise .8s var(--out) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,24px,0) scale(.97)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#top{position:fixed;z-index:40;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#top>*{pointer-events:auto}
+#top .sp{flex:1;pointer-events:none}
+.cap{height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:0;color:var(--ink);font:700 15px "Noto Sans TC";white-space:nowrap;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(16,28,54,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);transition:transform .45s var(--sp)}
+.cap:active{transform:scale(1.06)}
+.cap.brand{font-weight:900;letter-spacing:.06em}
+.cap.brand i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold);animation:bl 2.4s ease-in-out infinite}
+.cap.live{font:700 13px "Noto Sans TC";color:var(--cy);padding:0 14px}
+.cap.live i{width:7px;height:7px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);animation:bl 1.6s infinite}
+.cap.tst{color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,211,122,.55),0 10px 28px rgba(0,0,0,.4);padding:0 12px}
+@keyframes bl{50%{opacity:.35}}
+@media(max-width:400px){.cap.live span{display:none}}
+#eT{position:fixed;z-index:30;left:0;right:0;top:0;height:calc(var(--st) + 82px);pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);background:linear-gradient(rgba(4,7,15,.8),rgba(4,7,15,.35) 60%,rgba(4,7,15,0));-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+
+#main{position:fixed;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.view{max-width:980px;margin:0 auto;padding:calc(var(--st) + 74px) max(16px,4vw,env(safe-area-inset-right,0px)) calc(var(--sb) + 48px) max(16px,4vw,env(safe-area-inset-left,0px))}
+.btn{min-height:50px;padding:0 20px;border-radius:25px;border:0;font:700 16px "Noto Sans TC";display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(18,32,60,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.25);transition:transform .45s var(--sp),opacity .2s}
+.btn:active{transform:scale(1.05)}
+.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn.pri{color:#03101e;background:linear-gradient(180deg,#9ee6ff,#3fc7ff 55%,#2196dc);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(0,50,110,.35),0 10px 26px rgba(63,199,255,.38)}
+.btn.gold{color:#2a1a02;background:linear-gradient(180deg,#fff0c4,#ffd37a 55%,#e3a947);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(120,70,0,.25),0 10px 26px rgba(255,211,122,.32)}
+.btn.red{color:#ffa3b4;background:rgba(255,77,106,.14);box-shadow:inset 0 0 0 1px rgba(255,77,106,.45)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(63,199,255,.25);border-top-color:var(--cy);animation:sp .9s linear infinite;flex:none}
+.btn.gold .spin{border-color:rgba(42,26,2,.25);border-top-color:#2a1a02}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;font:700 13px "Noto Sans TC";background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);white-space:nowrap;color:var(--mute)}
+.chip.cy{color:var(--cy);background:rgba(63,199,255,.1);box-shadow:inset 0 0 0 1px rgba(63,199,255,.38)}
+.chip.gold{color:var(--gold);background:rgba(255,211,122,.1);box-shadow:inset 0 0 0 1px rgba(255,211,122,.45)}
+.chip.red{color:#ff9db0;background:rgba(255,77,106,.12);box-shadow:inset 0 0 0 1px rgba(255,77,106,.5)}
+
+/* 登入 */
+.login{max-width:420px;margin:0 auto;padding-top:clamp(30px,10vh,100px);text-align:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 12px Orbitron;letter-spacing:.3em;color:var(--gold);padding:8px 14px 8px 18px;border-radius:20px;background:rgba(255,211,122,.08);box-shadow:inset 0 0 0 1px rgba(255,211,122,.32)}
+.login h1{margin:18px 0 6px;font:900 clamp(38px,11vw,52px)/1.1 "Noto Sans TC";letter-spacing:.04em;background:linear-gradient(180deg,#fff 10%,#d6f2ff 55%,#5fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(63,199,255,.38))}
+.login p{color:var(--mute);font:500 15px "Noto Sans TC";margin:0 0 26px}
+.lbox{--r:30px;padding:22px 18px;text-align:left}
+.lbox .lock{width:56px;height:56px;margin:0 auto 16px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,211,122,.42),rgba(255,211,122,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,211,122,.5),0 0 22px rgba(255,211,122,.28);position:relative}
+.lbox .lock svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:1.8}
+.pw{position:relative;margin-bottom:14px}
+.pw input{width:100%;height:58px;border-radius:19px;border:0;padding:0 54px 0 18px;font:700 20px Rajdhani;letter-spacing:.12em;color:var(--ink);background:rgba(3,8,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 2px 8px rgba(0,0,0,.35);outline:none;-webkit-appearance:none}
+.pw input::placeholder{font:500 16px "Noto Sans TC";letter-spacing:0;color:rgba(147,169,198,.55)}
+.pw input:focus{box-shadow:inset 0 0 0 1.5px var(--cy),0 0 0 4px rgba(63,199,255,.16)}
+.pw.bad input{box-shadow:inset 0 0 0 1.5px var(--red),0 0 0 4px rgba(255,77,106,.14);animation:shake .4s}
+.pw button{position:absolute;right:8px;top:9px;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--mute);display:grid;place-items:center}
+.pw button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.lerr{color:#ff9db0;font:700 14px "Noto Sans TC";margin:-4px 0 12px;min-height:1px;position:relative}
+.lhint{color:var(--mute);font:500 13px "Noto Sans TC";text-align:center;margin-top:12px;position:relative}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+
+/* 後台 */
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.bar h2{font:900 clamp(28px,5.4vw,36px) "Noto Sans TC";margin-right:auto;letter-spacing:.02em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{--r:24px;padding:14px 16px}
+.stat .o{font-size:36px;font-weight:900;line-height:1.15;position:relative}
+.stat .o small{font:700 15px "Noto Sans TC";color:var(--mute);margin-left:4px}
+.stat span{color:var(--mute);font:500 14px "Noto Sans TC";position:relative}
+.stat.cy .o{color:var(--cy);text-shadow:0 0 16px rgba(63,199,255,.5)}
+.stat.gold .o{color:var(--gold);text-shadow:0 0 16px rgba(255,211,122,.4)}
+.stat .pb{height:6px;border-radius:3px;background:rgba(147,169,198,.2);margin-top:8px;overflow:hidden;position:relative}
+.stat .pb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),#fff0c4);box-shadow:0 0 8px var(--gold);transition:width .6s var(--out)}
+.find{position:sticky;top:calc(var(--st) + 62px);z-index:20;margin:0 -6px 12px;padding:6px;border-radius:30px}
+.find .in{position:relative}
+.find input{width:100%;height:58px;border-radius:24px;border:0;padding:0 50px 0 52px;font:700 19px "Noto Sans TC";color:var(--ink);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(10,20,42,.62);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.45);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);outline:none;-webkit-appearance:none}
+.find input::placeholder{color:rgba(147,169,198,.6);font-weight:500}
+.find input:focus{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1.5px var(--cy),0 0 0 4px rgba(63,199,255,.15),0 12px 30px rgba(0,0,0,.45)}
+.find .ico{position:absolute;z-index:2;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;stroke:var(--cy);fill:none;stroke-width:2;pointer-events:none}
+.find .clr{position:absolute;z-index:2;right:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);font-size:18px;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chips button{border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);border-radius:20px;padding:0 14px;min-height:40px;color:var(--mute);font:700 15px "Noto Sans TC";transition:transform .4s var(--sp)}
+.chips button:active{transform:scale(1.06)}
+.chips button.on{background:rgba(63,199,255,.15);color:var(--cy);box-shadow:inset 0 0 0 1px rgba(63,199,255,.5)}
+.chips button em{font:700 12px Orbitron;font-style:normal;margin-left:4px;opacity:.75}
+.list{display:grid;gap:8px;margin-bottom:26px}
+.row{--r:22px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:11px 14px;min-height:66px;border:0;width:100%;text-align:left;color:var(--ink);transition:transform .45s var(--sp)}
+.row:active{transform:scale(1.02)}
+.row .no{font:900 22px Orbitron;color:var(--cy);width:58px;text-shadow:0 0 12px rgba(63,199,255,.4)}
+.row .mid{display:grid;gap:2px}
+.row .mid b{font:700 18px "Noto Sans TC";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mid small{font:500 14px "Noto Sans TC";color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.paid .no{color:var(--gold);text-shadow:0 0 12px rgba(255,211,122,.4)}
+.row.hit{box-shadow:0 0 0 2px var(--cy),0 0 26px rgba(63,199,255,.35),0 14px 34px rgba(0,0,0,.34)}
+.empty{padding:26px;text-align:center;color:var(--mute);border-radius:22px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);font:500 15px "Noto Sans TC"}
+.sec{font:900 20px "Noto Sans TC";margin:0 0 12px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:24px}
+.tool{--r:24px;border:0;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;color:var(--ink);transition:transform .45s var(--sp)}
+.tool:active{transform:scale(1.03)}
+.tool .ic{grid-row:span 2;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(63,199,255,.4),rgba(63,199,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 1px rgba(63,199,255,.45)}
+.tool .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool b{font:700 16px "Noto Sans TC"}
+.tool span{font:500 13px "Noto Sans TC";color:var(--mute)}
+
+/* 底部抽屜 */
+.scrim{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.5);display:flex;align-items:flex-end;justify-content:center;animation:fd .3s both}
+@keyframes fd{from{background:rgba(2,5,12,0)}}
+.sheet{position:relative;width:min(560px,100%);max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:34px 34px 0 0;padding:10px 20px calc(var(--sb) + 26px);background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.02) 40%),rgba(14,24,46,.66);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.08),0 -12px 44px rgba(0,0,0,.45);animation:sh .55s var(--out) both}
+@keyframes sh{from{transform:translateY(100%)}}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:34px;animation-name:shc}@keyframes shc{from{transform:translateY(30px) scale(.95);opacity:0}}}
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:0 auto 12px}
+.sheet .x{position:absolute;right:16px;top:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);font-size:20px}
+.who{display:flex;align-items:center;gap:16px;margin:6px 0 16px;padding-right:44px}
+.who .no{font:900 46px/1 Orbitron;color:var(--cy);text-shadow:0 0 20px rgba(63,199,255,.55)}
+.who.paid .no{color:var(--gold);text-shadow:0 0 20px rgba(255,211,122,.5)}
+.who h3{font:900 24px "Noto Sans TC"}
+.who div{display:grid;gap:6px;justify-items:start}
+.sheet h4{margin:18px 0 6px;font:700 14px "Noto Sans TC";color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.sheet h4 button{border:0;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);border-radius:16px;height:32px;padding:0 12px;font:700 13px "Noto Sans TC";color:var(--ink)}
+dl.kv{margin:0;border-radius:20px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);padding:2px 16px}
+dl.kv div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+dl.kv div:last-child{border-bottom:0}
+dl.kv dt{color:var(--mute);font:500 15px "Noto Sans TC";flex:none}
+dl.kv dd{margin:0;font:700 16px "Noto Sans TC";text-align:right;word-break:break-all}
+dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
+.paybox{border-radius:24px;padding:16px;background:rgba(255,211,122,.07);box-shadow:inset 0 0 0 1px rgba(255,211,122,.3)}
+.paybox.ok{background:rgba(63,199,255,.07);box-shadow:inset 0 0 0 1px rgba(63,199,255,.3)}
+.paybox p{margin:0 0 12px;font:500 15px "Noto Sans TC";color:var(--mute)}
+.paybox p b{color:var(--ink)}
+.paybox .r2{display:flex;gap:10px}.paybox .r2 .btn{flex:1}
+.pinshow{text-align:center;padding:6px 0 2px}
+.pinshow small{display:block;font:700 12px Orbitron;letter-spacing:.34em;color:var(--cy)}
+.pinshow .dg{display:flex;justify-content:center;gap:8px;margin:12px 0 10px}
+.pinshow .dg b{width:44px;height:58px;border-radius:15px;display:grid;place-items:center;font:900 30px Orbitron;color:#fff;background:rgba(3,8,20,.55);box-shadow:inset 0 0 0 1px rgba(63,199,255,.45),0 0 18px rgba(63,199,255,.25);text-shadow:0 0 14px rgba(63,199,255,.8);animation:dgin .5s var(--sp) both;animation-delay:calc(var(--i)*70ms)}
+@keyframes dgin{from{transform:translateY(14px) scale(.8);opacity:0}}
+.pinshow p{margin:0;font:500 14px "Noto Sans TC";color:var(--mute)}
+.sigcard{border-radius:20px;background:#f6f8fc;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.sigcard img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain}
+.sigcard.none{background:rgba(255,255,255,.04);color:var(--mute);text-align:center;font:500 14px "Noto Sans TC";padding:18px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.danger{margin-top:22px}
+
+/* 動態島 */
+#island{position:fixed;z-index:80;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);width:118px;height:36px;border-radius:18px;background:#000;box-shadow:0 12px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07);display:flex;align-items:center;padding:0 16px 0 14px;overflow:hidden;opacity:0;pointer-events:none;transition:width .6s var(--sp),height .6s var(--sp),border-radius .6s var(--sp),opacity .3s}
+#island.on{opacity:1}
+#island.open{width:min(380px,calc(100vw - 24px));height:60px;border-radius:30px}
+#island .c{display:flex;align-items:center;gap:10px;min-width:0;flex:1;white-space:nowrap;font:600 15px "Noto Sans TC";opacity:0;transform:scale(.92);transition:opacity .25s,transform .45s var(--sp)}
+#island .c>span{overflow:hidden;text-overflow:ellipsis}
+#island.open .c{opacity:1;transform:none;transition-delay:.12s}
+#island .d{width:10px;height:10px;border-radius:50%;flex:none;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+#island.gold .d{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+#island.bad{box-shadow:0 0 0 1.5px rgba(255,77,106,.75),0 12px 34px rgba(0,0,0,.55)}
+#island.bad .d{background:var(--red);box-shadow:0 0 10px var(--red)}
+#dp{position:fixed;top:calc(var(--st) + 64px);right:12px;z-index:45;width:min(290px,calc(100vw - 24px));padding:16px;display:grid;gap:8px;--r:26px}
+#dp p{margin:0 0 4px;font:500 14px "Noto Sans TC";color:var(--mute);position:relative}
+#dp .btn{min-height:44px;font-size:15px}
+
+/* 列印同意書 */
+#print{display:none}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{height:auto;overflow:visible;background:#fff}
+ body>*:not(#print){display:none!important}
+ #print{display:block}
+ .page{width:210mm;height:296mm;padding:26mm 22mm;page-break-after:always;color:#111;font:16pt/2 "Noto Sans TC",serif;position:relative}
+ .page:last-child{page-break-after:auto}
+ .page h1{text-align:center;font:900 26pt "Noto Sans TC";letter-spacing:.4em;margin:0 0 14mm}
+ .page p{margin:0 0 6mm;text-indent:2em}
+ .page .sg{display:flex;align-items:flex-end;gap:6mm;margin-top:16mm}
+ .page .sg img{height:32mm;max-width:110mm;object-fit:contain;border-bottom:1px solid #444}
+ .page .dt{margin-top:10mm;text-indent:0}
+ .page .ft{position:absolute;left:22mm;right:22mm;bottom:18mm;font:10pt "Noto Sans TC";color:#777;display:flex;justify-content:space-between}
+}
+</style>
+</head>
+<body>
+<div id="bg"><canvas id="aur"></canvas></div>
+<div id="eT" hidden></div>
+<header id="top" hidden>
+ <div class="cap brand"><i></i>友誼賽後台</div>
+ <div class="sp"></div>
+ <button class="cap tst" id="testcap" hidden>測試</button>
+ <button class="cap" data-act="logout">登出</button>
+</header>
+<main id="main"><section class="view" id="view"></section></main>
+<div id="sheetroot"></div>
+<div id="island" aria-live="polite"></div>
+<div id="print"></div>
+<div id="dp" class="glass frost" hidden>
+ <p>測試模式：資料只存在這台裝置，跟報名頁預覽共用。</p>
+ <button class="btn" data-act="seed">產生 28 筆假報名</button>
+ <button class="btn red" data-act="wipe">全部清空</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+/* ================= 設定 ================= */
+const FBCFG = {apiKey:"AIzaSyA0800s7QG_gyATSQfJ9YkyKPzxQBMzmb8",authDomain:"clpb-winter.firebaseapp.com",projectId:"clpb-winter",storageBucket:"clpb-winter.firebasestorage.app",messagingSenderId:"1099258559744",appId:"1:1099258559744:web:54f5c220e02cc86a6987e5"};
+const DEMO = typeof firebase==='undefined' || !FBCFG;
+const ADMIN_EMAIL = 'admin@clpb-winter.app';
+const PLAYER_EMAIL = no=>`w${no}@clpb-winter.app`; // 賽程系統登入用帳號
+const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime();
+const GAME = {year:2027,date:'1/29',fee:300,org:'國立中央大學附屬中壢高級中學撞球社'};
+const KEY='wc-demo-v1', KME='wc-admin-demo';
+
+/* ================= 小工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const pad2=n=>String(n).padStart(2,'0'), pad3=n=>String(n).padStart(3,'0');
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tm=t=>{ const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const rndPin=()=>{ const a=new Uint32Array(1); crypto.getRandomValues(a); return String(a[0]%1e6).padStart(6,'0'); };
+const maskId=v=>v?v.slice(0,3)+'••••'+v.slice(-3):'';
+const IC={
+ lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
+ eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20.5 20.5"/>',
+ xls:'<rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
+ print:'<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2.5"/><path d="M7 14h10v6H7z"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.6 0l3-3a4 4 0 0 0-5.6-5.6l-1 1"/><path d="M14 10a4 4 0 0 0-5.6 0l-3 3a4 4 0 0 0 5.6 5.6l1-1"/>',
+ down:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+};
+const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+
+/* ================= 資料層 ================= */
+let REGS={}, SEC={}, authed=false, ready=false;
+let store;
+if(DEMO){
+ const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; };
+ const push=f=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; f(d); sv(KEY,d); pull(); render(); };
+ store={
+  login(pw){ return new Promise((ok,no)=>setTimeout(()=>pw==='demo'?(sv(KME,1),authed=true,pull(),ready=true,ok()):no(new Error('bad')),450)); },
+  refresh(){ pull(); render(); },
+  logout(){ localStorage.removeItem(KME); authed=false; return Promise.resolve(); },
+  pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); }); ok(pin); },500)); },
+  unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); }); return Promise.resolve(); },
+  del(k){ push(d=>{ delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
+ };
+ authed=!!ld(KME); if(authed){ pull(); ready=true; }
+ addEventListener('storage',e=>{ if(e.key===KEY&&authed){ pull(); render(); } });
+} else {
+ firebase.initializeApp(FBCFG);
+ const db=firebase.firestore(), auth=firebase.auth();
+ let un=[], got=new Set();
+ const fail=e=>{ console.error(e); toast(`連線失敗：${e.code||e.message||'請再試一次'}`,'bad'); };
+ const watch=(col,set)=>db.collection(col).onSnapshot(sn=>{ const o={}; sn.forEach(d=>o[d.id]=d.data()); set(o); got.add(col); if(got.size>=2){ ready=true; render(); } },fail);
+ // 開帳號用的第二個 Firebase 連線，避免把後台自己登出
+ let aux=null; const auxAuth=()=>(aux=aux||firebase.initializeApp(FBCFG,'aux')).auth();
+ store={
+  login(pw){ return auth.signInWithEmailAndPassword(ADMIN_EMAIL,pw); },
+  logout(){ return auth.signOut(); },
+  async pay(k){
+   const r=REGS[k]; let pin=r.pin;
+   if(!pin){
+    pin=rndPin(); const a=auxAuth();
+    try{ await a.createUserWithEmailAndPassword(PLAYER_EMAIL(r.no),pin); }
+    catch(e){ if(e.code==='auth/email-already-in-use') throw new Error('這個編號的登入帳號已經存在，請找 Ricky 處理'); throw e; }
+    finally{ a.signOut().catch(()=>{}); }
+   }
+   await db.doc('regs/'+k).update({paid:true,paidAt:Date.now(),pin});
+   return pin;
+  },
+  unpay(k){ return db.doc('regs/'+k).update({paid:false,paidAt:null}).catch(fail); },
+  del(k){ const b=db.batch(); b.delete(db.doc('regs/'+k)); b.delete(db.doc('secret/'+k)); return b.commit().catch(fail); },
+ };
+ auth.onAuthStateChanged(u=>{
+  un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; ready=false;
+  authed=!!(u&&u.email===ADMIN_EMAIL);
+  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); }
+  render();
+ });
+}
+
+/* ================= 背景 ================= */
+function aurora(){
+ const c=$('#aur'), x=c.getContext('2d'), K=6; let W=0,H=0;
+ const size=()=>{ W=Math.max(48,Math.ceil(innerWidth/K)); H=Math.max(48,Math.ceil(innerHeight/K)); c.width=W; c.height=H; };
+ size(); addEventListener('resize',size);
+ const B=[['255,200,110',.5,.85,.1,.14,.1,.00012,0],['38,92,255',.66,.1,.4,.16,.14,.00011,1.7],['63,199,255',.5,.3,.95,.2,.08,.00009,3.1],['110,135,255',.42,.6,.6,.22,.16,.00008,2.3]];
+ const draw=t=>{
+  x.globalCompositeOperation='source-over';
+  const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#0a1124'); bg.addColorStop(.55,'#04070F'); bg.addColorStop(1,'#050913');
+  x.fillStyle=bg; x.fillRect(0,0,W,H); x.globalCompositeOperation='lighter';
+  const m=Math.max(W,H);
+  for(const [col,r,bx,by,ax,ay,sp,ph] of B){ const cx=(bx+Math.sin(t*sp+ph)*ax)*W, cy=(by+Math.cos(t*sp*1.3+ph)*ay)*H, rr=r*m*(1+.1*Math.sin(t*sp*2.1+ph)); const g=x.createRadialGradient(cx,cy,0,cx,cy,rr); g.addColorStop(0,`rgba(${col},.36)`); g.addColorStop(.42,`rgba(${col},.13)`); g.addColorStop(1,`rgba(${col},0)`); x.fillStyle=g; x.fillRect(0,0,W,H); }
+ };
+ if(reduced()){ draw(0); return; }
+ let f=0; (function loop(t){ if(!document.hidden&&(f++&1)===0) draw(t||0); requestAnimationFrame(loop); })(0);
+}
+
+/* ================= 動態島 ================= */
+const IQ=[]; let ibusy=false;
+function toast(t,k=''){ if(IQ.length>=2) return; IQ.push([t,k]); pump(); }
+function pump(){
+ if(ibusy||!IQ.length) return; ibusy=true; const [t,k]=IQ.shift(), el=$('#island');
+ el.className='on '+k; el.innerHTML=`<div class="c"><i class="d"></i><span>${esc(t)}</span></div>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+ setTimeout(()=>el.classList.remove('open'),2600);
+ setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>{ ibusy=false; pump(); },320); },3050);
+}
+
+/* ================= 畫面 ================= */
+let q='', filt='all', lastV=null, showId={};
+const list=()=>Object.entries(REGS).map(([k,r])=>({k,...r})).sort((a,b)=>a.no-b.no);
+const sub=r=>r.type==='s'?`${esc(r.cls)} 班 ${esc(r.seat)} 號`:`外校・${esc(r.phone||'')}`;
+const F_={all:['全部',()=>true],unpaid:['未繳',r=>!r.paid],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
+function match(r){
+ if(!q) return true; const s=q.trim();
+ if(/^\d+$/.test(s)) return String(r.no)===String(+s)||pad3(r.no).startsWith(s)||(r.cls||'').startsWith(s)||(s.length>=4&&(r.phone||'').includes(s));
+ return r.name.includes(s);
+}
+function loginV(){
+ return `<div class="login">
+  <div class="eyebrow">CLPB・WINTER CUP</div>
+  <h1>報名後台</h1>
+  <p>撞球社寒假友誼賽</p>
+  <div class="lbox glass frost">
+   <div class="lock">${svg(IC.lock)}</div>
+   <form id="lf" autocomplete="on">
+    <input type="text" name="username" value="admin" autocomplete="username" hidden>
+    <div class="pw" id="pwb"><input id="pw" type="password" placeholder="輸入後台密碼" autocomplete="current-password" enterkeyhint="go"><button type="button" data-act="peek" aria-label="顯示密碼">${svg(IC.eye)}</button></div>
+    <div class="lerr" id="lerr"></div>
+    <button class="btn pri wide" id="lb" type="submit">登入</button>
+   </form>
+   ${DEMO?'<div class="lhint">測試模式密碼：demo</div>':''}
+  </div>
+ </div>`;
+}
+function mainV(){
+ if(!ready) return `<div class="empty" style="margin-top:40px"><i class="spin" style="display:inline-block;vertical-align:middle;margin-right:10px"></i>讀取資料中…</div>`;
+ const L=list(), n=L.length, ns=L.filter(r=>r.type==='s').length, np=L.filter(r=>r.paid).length;
+ const shown=L.filter(F_[filt][1]).filter(match);
+ const left=CLOSE_AT-Date.now(), open=left>0;
+ const exact=q&&/^\d+$/.test(q.trim())?L.find(r=>r.no===+q.trim()):null;
+ return `
+ <div class="bar"><h2>報名後台</h2><span class="chip ${open?'cy':'red'}">${open?`報名中・剩 ${Math.ceil(left/864e5)} 天`:'報名已截止'}</span></div>
+ <div class="stats">
+  <div class="stat glass frost cy"><div class="o">${n}<small>人</small></div><span>總報名</span></div>
+  <div class="stat glass frost"><div class="o">${ns}<small>／${n-ns}</small></div><span>壢中生／外校</span></div>
+  <div class="stat glass frost gold"><div class="o">${np}<small>／${n}</small></div><span>已繳費</span><div class="pb"><i style="width:${n?np/n*100:0}%"></i></div></div>
+  <div class="stat glass frost"><div class="o">${(np*GAME.fee).toLocaleString()}<small>元</small></div><span>已收金額</span></div>
+ </div>
+ <div class="find"><div class="in"><svg class="ico" viewBox="0 0 24 24">${IC.search}</svg><input id="q" type="text" inputmode="search" placeholder="輸入編號或姓名" value="${esc(q)}" autocomplete="off" enterkeyhint="search">${q?'<button class="clr" data-act="clr" aria-label="清除">×</button>':''}</div></div>
+ <div class="chips">${Object.entries(F_).map(([k,[t,f]])=>`<button class="${filt===k?'on':''}" data-filt="${k}">${t}<em>${L.filter(f).length}</em></button>`).join('')}</div>
+ <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${sub(r)}</small></span><span class="chip ${r.paid?'gold':''}">${r.paid?'已繳':'未繳'}</span></button>`).join(''):`<div class="empty">${n?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
+ <h3 class="sec">工具</h3>
+ <div class="tools">
+  <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
+  <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>一人一頁，可另存成 PDF</span></button>
+  <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
+ </div>`;
+}
+function render(){
+ const v=$('#view'), key=authed?'main':'login';
+ // 打字中不整頁重畫，只更新列表區
+ const qi=document.activeElement&&document.activeElement.id==='q';
+ v.innerHTML=authed?mainV():loginV();
+ $('#top').hidden=$('#eT').hidden=!authed;
+ $('#testcap').hidden=!DEMO||!authed;
+ if(qi){ const i=$('#q'); if(i){ i.focus(); i.setSelectionRange(i.value.length,i.value.length); } }
+ if(key!==lastV){ lastV=key; $('#main').scrollTop=0; if(!reduced()){ let i=0; [...v.querySelector('.login, .bar')?v.children:[]].forEach(c=>{ if(c.classList.contains('find')) return; c.classList.add('rz'); c.style.setProperty('--i',i++); }); v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter'); setTimeout(()=>v.classList.remove('enter'),1400); } }
+ if(sheet.k){ if(REGS[sheet.k]) openSheet(sheet.k,true); else closeSheet(); }
+}
+
+/* ================= 報名者詳細 ================= */
+const sheet={k:null,mode:'view',pin:null,busy:false};
+function closeSheet(){ $('#sheetroot').innerHTML=''; sheet.k=null; sheet.mode='view'; sheet.pin=null; }
+function openSheet(k,keep=false){
+ const r=REGS[k], s=SEC[k]||{}; if(!r) return;
+ if(!keep||sheet.k!==k){ sheet.k=k; sheet.mode='view'; sheet.pin=null; }
+ const kv=rows=>`<dl class="kv">${rows.map(([a,b,c])=>`<div><dt>${a}</dt><dd class="${c||''}">${b}</dd></div>`).join('')}</dl>`;
+ let pay;
+ if(sheet.mode==='pin') pay=`<div class="paybox ok"><div class="pinshow"><small>LOGIN PIN</small><div class="dg">${[...sheet.pin].map((d,i)=>`<b style="--i:${i}">${d}</b>`).join('')}</div><p>請參賽者拍照或記下來，之後用這組 PIN 登入賽程系統</p></div><button class="btn pri wide" style="margin-top:14px" data-act="close">完成</button></div>`;
+ else if(r.paid) pay=`<div class="paybox ok"><p>已在 <b>${tm(r.paidAt)}</b> 收到 ${GAME.fee} 元</p>${kv([['登入 PIN',esc(r.pin||'—'),'mono']])}<div class="r2" style="margin-top:12px"><button class="btn" data-act="showpin">顯示 PIN</button><button class="btn red" data-act="unpay">改回未繳</button></div></div>`;
+ else if(sheet.mode==='confirm') pay=`<div class="paybox"><p>確定已經收到 <b>${esc(r.name)}</b> 的 <b>${GAME.fee} 元</b>？按下去會產生他的登入 PIN。</p><div class="r2"><button class="btn" data-act="paycancel">取消</button><button class="btn gold" data-act="pay2" ${sheet.busy?'disabled':''}>${sheet.busy?'<i class="spin"></i>處理中':'確定收款'}</button></div></div>`;
+ else pay=`<div class="paybox"><p>還沒繳費。收到錢後按下面的按鈕。</p><button class="btn gold wide" data-act="pay1">收到 ${GAME.fee} 元</button></div>`;
+ const body=`<div class="grab"></div><button class="x" data-act="close" aria-label="關閉">×</button>
+  <div class="who ${r.paid?'paid':''}"><span class="no">${pad3(r.no)}</span><div><h3>${esc(r.name)}</h3><span class="chip ${r.type==='s'?'cy':''}">${r.type==='s'?'中大壢中學生':'外校朋友'}</span></div></div>
+  ${pay}
+  <h4>基本資料</h4>
+  ${kv(r.type==='s'?[['班級座號',sub(r)],['Email',esc(s.email||'—')],['報名時間',tm(r.at)]]:[['手機',`<a href="tel:${esc(r.phone)}" style="color:var(--cy)">${esc(r.phone)}</a>`],['報名時間',tm(r.at)]])}
+  ${r.type==='s'?`
+  <h4>保險資料<button data-act="toggleid">${showId[k]?'隱藏':'顯示身分證'}</button></h4>
+  ${kv([['身分證字號',esc(showId[k]?s.idno:maskId(s.idno)),'mono'],['出生年月日',esc(s.birth?'民國 '+s.birth:'—')],['家長姓名',esc(s.parent||'—')]])}
+  <h4>家長簽名</h4>
+  ${s.sig?`<div class="sigcard"><img src="${esc(s.sig)}" alt="家長簽名"></div>`:'<div class="sigcard none">沒有簽名資料</div>'}
+  <div class="acts"><button class="btn" data-act="dlconsent">${svg(IC.down)}同意書圖片</button><button class="btn" data-act="printone">${svg(IC.print)}列印／PDF</button></div>`:''}
+  <div class="danger"><button class="btn red wide" data-act="${sheet.mode==='del'?'del2':'del1'}">${sheet.mode==='del'?'再按一次確定刪除（不能復原）':'刪除這筆報名'}</button></div>`;
+ const ex=$('#sheetroot .sheet');
+ if(ex){ const y=ex.scrollTop; ex.innerHTML=body; ex.scrollTop=y; }
+ else $('#sheetroot').innerHTML=`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
+}
+
+/* ================= 同意書 ================= */
+function consentParts(r,s){
+ const d=new Date(s.sigAt||r.at);
+ return {
+  p1:`本人 ${s.parent||'＿＿＿＿'} 為 ${r.cls} 班 ${r.seat} 號學生 ${r.name} 之家長（監護人），同意其參加${GAME.org}舉辦之「寒假友誼賽」（${GAME.year} 年 ${GAME.date}）。`,
+  p2:'本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。',
+  date:`簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,
+ };
+}
+function pageHTML(r,s){
+ const c=consentParts(r,s);
+ return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p><p>${esc(c.p2)}</p><div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>寒假友誼賽 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
+}
+function printPages(items){
+ if(!items.length){ toast('沒有可以列印的同意書','bad'); return; }
+ $('#print').innerHTML=items.map(([r,s])=>pageHTML(r,s)).join('');
+ const imgs=[...$('#print').querySelectorAll('img')];
+ Promise.all(imgs.map(i=>i.complete?1:new Promise(ok=>{i.onload=i.onerror=ok;}))).then(()=>setTimeout(()=>window.print(),50));
+}
+async function consentPNG(r,s){
+ try{ await document.fonts.load('700 40px "Noto Sans TC"'); }catch(e){}
+ const W=1240,H=1754,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+ x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#111';
+ x.font='900 64px "Noto Sans TC"'; x.textAlign='center'; x.fillText('家　長　同　意　書',W/2,230);
+ x.textAlign='left'; x.font='500 38px "Noto Sans TC"';
+ const wrap=(t,y,ind=true)=>{ let line=ind?'　　':'', L=[]; for(const ch of t){ if(x.measureText(line+ch).width>W-240&&!'，。、）」』：；！？'.includes(ch)){ L.push(line); line=''; } line+=ch; } L.push(line); L.forEach((l,i)=>x.fillText(l,120,y+i*76)); return y+L.length*76; };
+ const cp=consentParts(r,s); let y=380;
+ y=wrap(cp.p1,y)+30; y=wrap(cp.p2,y)+80;
+ x.fillText('家長簽名：',120,y+120);
+ if(s.sig){ const im=new Image(); await new Promise(ok=>{im.onload=im.onerror=ok; im.src=s.sig;}); const h=220, w=Math.min(700,im.width*h/im.height); x.drawImage(im,330,y,w,h); }
+ x.strokeStyle='#555'; x.lineWidth=2; x.beginPath(); x.moveTo(330,y+150); x.lineTo(1100,y+150); x.stroke();
+ wrap(cp.date,y+300,false);
+ x.font='500 24px "Noto Sans TC"'; x.fillStyle='#888'; x.fillText(`寒假友誼賽 報名編號 ${pad3(r.no)}・${r.cls} 班 ${r.seat} 號 ${r.name}`,120,H-110);
+ return c.toDataURL('image/png');
+}
+function download(url,name){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+
+/* ================= 匯出 Excel ================= */
+function exportCSV(){
+ const L=list(); if(!L.length){ toast('還沒有資料可以匯出','bad'); return; }
+ const H=['報名編號','身分','姓名','班級','座號','手機','Email','身分證字號','出生年月日','家長姓名','報名時間','繳費','繳費時間','登入PIN'];
+ const keep0=v=>/^0\d+$/.test(String(v))?`="${v}"`:v; // 讓 Excel 不吃掉開頭的 0
+ const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?'已繳':'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||'')]; });
+ const cell=v=>{ v=String(v??''); return v.startsWith('="')?v:`"${v.replace(/"/g,'""')}"`; };
+ const csv='\ufeff'+[H,...R].map(r=>r.map(cell).join(',')).join('\r\n');
+ const d=new Date(); download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),`寒假友誼賽報名_${d.getMonth()+1}${pad2(d.getDate())}.csv`);
+ toast(`已匯出 ${L.length} 筆`);
+}
+
+/* ================= 假資料 ================= */
+function seed(){
+ const SN=['王柏翰','林冠宇','陳品睿','黃子恩','張家瑋','李承恩','吳宥廷','劉昱辰','蔡宗翰','楊凱傑','許書豪','鄭宇軒','謝秉均','郭祐誠','洪睿哲','曾柏宇','邱建廷','廖品叡','賴冠廷','周承翰'];
+ const ON=['簡維德','游子毅','葉秉翰','蘇昊天','潘彥廷','杜家銘','范振宇','方柏均'];
+ // 一支假簽名
+ const c=document.createElement('canvas'); c.width=900; c.height=240; const x=c.getContext('2d'); x.strokeStyle='#0d1a33'; x.lineWidth=7; x.lineCap='round'; x.beginPath(); x.moveTo(90,170); for(let i=0;i<=60;i++){ const t=i/60; x.lineTo(90+t*700,150-Math.sin(t*18)*55*Math.sin(t*Math.PI)+t*-20); } x.stroke();
+ const sig=c.toDataURL('image/png');
+ const d={n:0,regs:{},secret:{}}; let n=0; const now=Date.now();
+ const all=[...SN.map(nm=>['s',nm]),...ON.map(nm=>['o',nm])].sort(()=>Math.random()-.5);
+ all.forEach(([t,nm],i)=>{ n++; const at=now-(28-i)*36e5*7;
+  if(t==='s'){ const cls=String([102,104,108,113,201,206,209,211,215,216][i%10]), seat=String(3+i), k=`s${cls}-${seat}`; d.regs[k]={no:n,type:'s',name:nm,cls,seat,at,paid:i%4===0,paidAt:i%4===0?now-6e5*i:null,pin:i%4===0?rndPin():undefined}; d.secret[k]={email:`student${n}@gmail.com`,idno:'A123456789',birth:`9${3+i%3}/0${1+i%9}/1${i%9}`,parent:nm[0]+'先生',sig,sigAt:at}; }
+  else { const phone='09'+String(10000000+i*2345677).slice(0,8), k=`o${phone}`; d.regs[k]={no:n,type:'o',name:nm,phone,at,paid:i%5===0,paidAt:i%5===0?now-6e5*i:null,pin:i%5===0?rndPin():undefined}; }
+ });
+ d.n=n; sv(KEY,d);
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='lf') return; e.preventDefault();
+ const pw=$('#pw').value; if(!pw){ $('#pwb').classList.add('bad'); return; }
+ const b=$('#lb'); b.disabled=true; b.innerHTML='<i class="spin"></i>登入中…';
+ try{ await store.login(pw); if(DEMO) render(); }
+ catch(err){ b.disabled=false; b.textContent='登入'; const p=$('#pwb'); p.classList.remove('bad'); void p.offsetWidth; p.classList.add('bad'); $('#lerr').textContent=err.code==='auth/too-many-requests'?'錯太多次了，等一下再試':'密碼不對'; $('#pw').select(); }
+});
+document.addEventListener('input',e=>{ if(e.target.id==='q'){ q=e.target.value; render(); } if(e.target.id==='pw'){ $('#pwb').classList.remove('bad'); $('#lerr').textContent=''; } });
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='q'){ const s=q.trim(); const r=list().filter(F_[filt][1]).filter(match); if(r.length===1||(/^\d+$/.test(s)&&r.find(x=>x.no===+s))){ e.target.blur(); openSheet((r.find(x=>x.no===+s)||r[0]).k); } } if(e.key==='Escape') closeSheet(); });
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-act],[data-open],[data-filt]'); if(!t) return;
+ if(t.dataset.open) return openSheet(t.dataset.open);
+ if(t.dataset.filt){ filt=t.dataset.filt; return render(); }
+ const a=t.dataset.act, k=sheet.k, r=k&&REGS[k], s=k&&(SEC[k]||{});
+ if(a==='close'){ if(e.target!==t) return; closeSheet(); }
+ else if(a==='peek'){ const i=$('#pw'); i.type=i.type==='password'?'text':'password'; }
+ else if(a==='logout'){ closeSheet(); await store.logout(); render(); }
+ else if(a==='clr'){ q=''; render(); $('#q').focus(); }
+ else if(a==='pay1'){ sheet.mode='confirm'; openSheet(k,true); }
+ else if(a==='paycancel'){ sheet.mode='view'; openSheet(k,true); }
+ else if(a==='pay2'){ if(sheet.busy) return; sheet.busy=true; openSheet(k,true);
+  try{ const pin=await store.pay(k); sheet.busy=false; sheet.mode='pin'; sheet.pin=pin; openSheet(k,true); toast(`${pad3(r.no)} ${r.name} 已收款`,'gold'); }
+  catch(err){ sheet.busy=false; sheet.mode='view'; openSheet(k,true); toast(err.message||'收款失敗，再試一次','bad'); } }
+ else if(a==='showpin'){ sheet.mode='pin'; sheet.pin=r.pin; openSheet(k,true); }
+ else if(a==='unpay'){ await store.unpay(k); toast('已改回未繳'); }
+ else if(a==='toggleid'){ showId[k]=!showId[k]; openSheet(k,true); }
+ else if(a==='del1'){ sheet.mode='del'; openSheet(k,true); }
+ else if(a==='del2'){ const nm=r.name; closeSheet(); await store.del(k); toast(`已刪除 ${nm}`); }
+ else if(a==='dlconsent'){ const url=await consentPNG(r,s); download(url,`同意書_${pad3(r.no)}_${r.name}.png`); }
+ else if(a==='printone') printPages([[r,s]]);
+ else if(a==='printall') printPages(list().filter(x=>x.type==='s').map(x=>[x,SEC[x.k]||{}]));
+ else if(a==='csv') exportCSV();
+ else if(a==='copylink'){ const u=new URL('./',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製報名頁連結'); }catch(_){ prompt('複製這個連結',u); } }
+ else if(a==='seed'){ $('#dp').hidden=true; seed(); store.refresh(); toast('已產生 28 筆假報名'); }
+ else if(a==='wipe'){ $('#dp').hidden=true; sv(KEY,{n:0,regs:{},secret:{}}); store.refresh(); toast('已清空'); }
+});
+if(DEMO) $('#testcap').onclick=()=>{ $('#dp').hidden=!$('#dp').hidden; };
+setInterval(()=>{ if(authed&&ready&&document.activeElement.id!=='q'&&!sheet.k) render(); },60000);
+
+aurora(); render();
+}
+</script>
+</body>
+</html>

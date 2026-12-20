@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04070F">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script>/* 從 LINE 點進來就自動改用 Safari／預設瀏覽器開 */try{if(/Line\/\d/.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search)){var u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}}catch(e){}</script>
+<title>撞球社寒假友誼賽｜報名</title>
+<meta name="claude:search" content="撞球社寒假友誼賽報名頁。中大壢中學生填班級座號、保險資料並由家長線上簽同意書，外校朋友只填姓名和手機，完成後拿到報名編號並加入 LINE 群組。深藍底配流動青色光暈的玻璃介面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#04070F;--cy:#3FC7FF;--gold:#FFD37A;--red:#FF4D6A;--line:#06C755;--ink:#EEF5FF;--mute:#93A9C6;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{color:var(--ink);font:16px/1.55 Rajdhani,"Noto Sans TC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{margin:0;line-height:1.15}
+.o{font-family:Orbitron,Rajdhani,sans-serif;letter-spacing:.04em}
+[hidden]{display:none!important}
+#bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:var(--bg)}
+#aur{position:absolute;inset:0;width:100%;height:100%;display:block}
+#fac{position:absolute;inset:0}
+#fac svg{width:100%;height:100%;display:block}
+#bg::before{content:"";position:absolute;inset:0;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(#04070F,rgba(4,7,15,.55) 6%,rgba(4,7,15,0) 15%,rgba(4,7,15,0) 85%,rgba(4,7,15,.55) 94%,#04070F),radial-gradient(130% 95% at 50% 38%,transparent 52%,rgba(0,0,0,.6))}
+.glass{position:relative;border-radius:var(--r,24px);background:linear-gradient(155deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 36%,rgba(255,255,255,.015) 64%,rgba(255,255,255,.06)),rgba(14,26,52,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06),0 14px 34px rgba(0,0,0,.34)}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(160,228,255,.62),rgba(160,228,255,.08) 28%,rgba(255,255,255,0) 50%,rgba(255,211,122,.1) 74%,rgba(255,211,122,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.frost{-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
+.view.enter .rz{animation:rise .8s var(--out) both;animation-delay:calc(var(--i,0)*60ms)}
+@keyframes rise{from{opacity:0;transform:translate3d(0,26px,0) scale(.97)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 上方膠囊與邊緣霧化 */
+#top{position:fixed;z-index:40;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(var(--st) + 10px) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));pointer-events:none}
+#top>*{pointer-events:auto}
+#top .sp{flex:1;pointer-events:none}
+.cap{height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:0;color:var(--ink);font:700 15px "Noto Sans TC";white-space:nowrap;text-decoration:none;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(16,28,54,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);transition:transform .45s var(--sp)}
+.cap:active{transform:scale(1.06)}
+.cap.brand{font-weight:900;letter-spacing:.06em}
+.cap.brand i{width:8px;height:8px;border-radius:50%;background:var(--cy);box-shadow:0 0 10px var(--cy);animation:bl 2.4s ease-in-out infinite}
+.cap.clk{font:700 14px Orbitron;color:var(--cy);letter-spacing:.05em;padding:0 14px;text-shadow:0 0 12px rgba(63,199,255,.55)}
+.cap.clk small{font:700 12px "Noto Sans TC";color:var(--mute);text-shadow:none;letter-spacing:0}
+.cap.tst{color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,211,122,.55),0 10px 28px rgba(0,0,0,.4);padding:0 12px}
+@keyframes bl{50%{opacity:.35}}
+#eT,#eB{position:fixed;z-index:30;left:0;right:0;pointer-events:none;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#eT{top:0;height:calc(var(--st) + 82px);background:linear-gradient(rgba(4,7,15,.8),rgba(4,7,15,.35) 60%,rgba(4,7,15,0));-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+#eB{bottom:0;height:calc(var(--sb) + 110px);background:linear-gradient(rgba(4,7,15,0),rgba(4,7,15,.45) 45%,rgba(4,7,15,.8));-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
+
+/* 版面 */
+#main{position:fixed;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.view{max-width:600px;margin:0 auto;padding:calc(var(--st) + 74px) max(18px,env(safe-area-inset-right,0px)) calc(var(--sb) + 128px) max(18px,env(safe-area-inset-left,0px))}
+.hero{text-align:center;padding:clamp(18px,6vh,60px) 0 4px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 12px Orbitron;letter-spacing:.3em;color:var(--cy);padding:8px 14px 8px 18px;border-radius:20px;background:rgba(63,199,255,.08);box-shadow:inset 0 0 0 1px rgba(63,199,255,.32)}
+.hero h1{margin-top:18px;font:900 clamp(44px,13vw,70px)/1.06 "Noto Sans TC";letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#d6f2ff 55%,#5fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(63,199,255,.38))}
+.hero h1 small{display:block;font-size:.42em;letter-spacing:.3em;margin-bottom:6px}
+.hero p{color:var(--mute);margin:12px 0 0;font:500 16px "Noto Sans TC"}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 12px}
+.fact{--r:22px;padding:14px 6px 12px;text-align:center}
+.fact b{display:block;font:900 24px/1.2 Orbitron;color:var(--ink)}
+.fact b em{font:700 13px "Noto Sans TC";font-style:normal;color:var(--mute);margin-left:2px}
+.fact span{font:500 13px "Noto Sans TC";color:var(--mute)}
+.fact.cy b{color:var(--cy);text-shadow:0 0 14px rgba(63,199,255,.5)}
+.fact.gold b{color:var(--gold);text-shadow:0 0 14px rgba(255,211,122,.45)}
+.cd{--r:28px;padding:16px 16px 18px;text-align:center;margin-bottom:22px}
+.cd .k{font:700 14px "Noto Sans TC";color:var(--mute);position:relative}
+.cd .t{display:flex;justify-content:center;gap:8px;margin-top:10px;position:relative}
+.cd .t div{width:72px;padding:10px 0 8px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.cd .t b{display:block;font:900 30px/1.1 Orbitron;color:var(--cy);text-shadow:0 0 16px rgba(63,199,255,.5)}
+.cd .t span{font:500 12px "Noto Sans TC";color:var(--mute)}
+.btn{min-height:54px;padding:0 22px;border-radius:27px;border:0;font:700 17px "Noto Sans TC";display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);text-decoration:none;background:linear-gradient(160deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(18,32,60,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.25);transition:transform .45s var(--sp),opacity .2s}
+.btn:active{transform:scale(1.05)}
+.btn.pri{color:#03101e;background:linear-gradient(180deg,#9ee6ff,#3fc7ff 55%,#2196dc);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -3px 8px rgba(0,50,110,.35),0 10px 26px rgba(63,199,255,.38)}
+.btn.line{color:#fff;background:linear-gradient(180deg,#3fe08a,#06C755 55%,#03a447);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -3px 8px rgba(0,70,30,.35),0 10px 26px rgba(6,199,85,.35)}
+.btn.line svg{width:24px;height:24px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn .spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(3,16,30,.25);border-top-color:#03101e;animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lnk{display:block;margin:16px auto 0;background:none;border:0;color:var(--mute);font:500 15px "Noto Sans TC";text-decoration:underline;text-underline-offset:4px}
+.rules{--r:26px;padding:16px 18px;margin-top:14px}
+.rules h3{font:900 17px "Noto Sans TC";margin-bottom:8px;position:relative}
+.rules ul{margin:0;padding-left:20px;color:var(--mute);font:500 15px/1.75 "Noto Sans TC";position:relative}
+.rules b{color:var(--ink)}
+
+/* 步驟條 */
+.steps{--r:24px;display:flex;align-items:center;padding:14px 18px 10px;margin-bottom:22px}
+.steps .s{display:grid;justify-items:center;gap:5px;flex:none;font:700 12px "Noto Sans TC";color:var(--mute);position:relative}
+.steps .s i{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(147,169,198,.55)}
+.steps .s.ok{color:var(--gold)}.steps .s.ok i{background:var(--gold);box-shadow:0 0 10px rgba(255,211,122,.7)}
+.steps .s.now{color:var(--cy)}.steps .s.now i{background:var(--cy);box-shadow:0 0 0 4px rgba(63,199,255,.2),0 0 14px var(--cy);animation:bl 1.8s infinite}
+.steps .ln{flex:1;height:2px;border-radius:1px;background:rgba(147,169,198,.22);margin:0 6px 18px;position:relative}
+.steps .ln.ok{background:linear-gradient(90deg,var(--gold),rgba(255,211,122,.45))}
+.hd2{margin-bottom:18px}
+.hd2 h2{font:900 clamp(28px,7.4vw,34px) "Noto Sans TC";letter-spacing:.02em}
+.hd2 p{margin:6px 0 0;color:var(--mute);font:500 15px "Noto Sans TC"}
+
+/* 身分選擇 */
+.pick{display:grid;gap:14px}
+.choice{--r:28px;border:0;padding:20px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;text-align:left;color:var(--ink);transition:transform .45s var(--sp),box-shadow .3s}
+.choice:active{transform:scale(1.03)}
+.choice .ic{grid-row:span 3;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(160deg,rgba(63,199,255,.45),rgba(63,199,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(63,199,255,.5),0 0 22px rgba(63,199,255,.3)}
+.choice.o .ic{background:linear-gradient(160deg,rgba(255,211,122,.42),rgba(255,211,122,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,211,122,.5),0 0 22px rgba(255,211,122,.25)}
+.choice .ic svg{width:30px;height:30px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.choice b{font:900 21px "Noto Sans TC"}
+.choice span{font:500 15px "Noto Sans TC";color:var(--mute)}
+.choice em{font:700 13px "Noto Sans TC";font-style:normal;color:var(--cy)}
+.choice.o em{color:var(--gold)}
+.choice.sel{box-shadow:0 0 0 2px var(--cy),0 0 30px rgba(63,199,255,.35),0 14px 34px rgba(0,0,0,.34)}
+.choice.o.sel{box-shadow:0 0 0 2px var(--gold),0 0 30px rgba(255,211,122,.3),0 14px 34px rgba(0,0,0,.34)}
+
+/* 欄位 */
+.card{--r:28px;padding:20px 18px 6px;margin-bottom:14px}
+.fld{display:grid;gap:7px;margin-bottom:16px;position:relative}
+.fld .lb{font:700 15px "Noto Sans TC"}
+.fld .lb i{font-style:normal;color:var(--red);margin-left:3px}
+.fld input{width:100%;height:56px;border-radius:18px;border:0;padding:0 16px;font:600 18px "Noto Sans TC";color:var(--ink);background:rgba(3,8,20,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 2px 8px rgba(0,0,0,.35);outline:none;transition:box-shadow .2s,background .2s;-webkit-appearance:none;appearance:none}
+.fld input::placeholder{color:rgba(147,169,198,.5);font-weight:500}
+.fld input:focus{background:rgba(6,16,36,.7);box-shadow:inset 0 0 0 1.5px var(--cy),0 0 0 4px rgba(63,199,255,.16)}
+.fld.bad input{box-shadow:inset 0 0 0 1.5px var(--red),0 0 0 4px rgba(255,77,106,.14)}
+.fld .er{font:700 13px "Noto Sans TC";font-style:normal;color:#ff9db0;display:none}
+.fld.bad .er{display:block;animation:shake .4s}
+.fld small{font:500 13px "Noto Sans TC";color:var(--mute)}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.dob{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.dob label{position:relative;display:block}
+.dob input{padding-right:34px;text-align:center}
+.dob label span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:700 14px "Noto Sans TC";color:var(--mute);pointer-events:none}
+.note{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:20px;background:rgba(255,211,122,.07);box-shadow:inset 0 0 0 1px rgba(255,211,122,.32);margin-bottom:14px;font:500 15px/1.6 "Noto Sans TC";color:#f3e3bd}
+.note svg{flex:none;width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:1.8;margin-top:1px}
+
+/* 同意書與簽名 */
+.paper{--r:28px;padding:20px 18px;margin-bottom:14px;font:500 16px/1.95 "Noto Sans TC"}
+.paper h3{text-align:center;font:900 21px "Noto Sans TC";letter-spacing:.3em;margin-bottom:12px;position:relative}
+.paper p{margin:0 0 10px;position:relative}
+.paper u{text-decoration:none;color:var(--cy);font-weight:700;padding:0 3px;border-bottom:1.5px solid rgba(63,199,255,.6)}
+.paper .tbd{display:block;margin-top:6px;font:500 12px "Noto Sans TC";color:var(--gold);opacity:.75}
+.sigwrap{--r:28px;padding:16px 16px 14px;margin-bottom:14px}
+.sigwrap .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative}
+.sigwrap .top b{font:700 15px "Noto Sans TC"}
+.sigwrap .top button{height:36px;border-radius:18px;border:0;padding:0 14px;font:700 14px "Noto Sans TC";background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#sigbox{position:relative;height:210px;border-radius:20px;background:rgba(3,8,20,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),inset 0 2px 10px rgba(0,0,0,.4);overflow:hidden;touch-action:none}
+#sigbox.bad{box-shadow:inset 0 0 0 1.5px var(--red),0 0 0 4px rgba(255,77,106,.14)}
+#sigbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#sigbox .base{position:absolute;left:18px;right:18px;bottom:52px;border-bottom:1.5px dashed rgba(147,169,198,.35);pointer-events:none}
+#sigbox .base::before{content:"×";position:absolute;left:0;bottom:4px;font:500 22px Rajdhani;color:rgba(147,169,198,.6)}
+#sigbox .ph{position:absolute;left:0;right:0;bottom:18px;text-align:center;font:500 14px "Noto Sans TC";color:rgba(147,169,198,.6);pointer-events:none;transition:opacity .3s}
+#sigbox.has .ph{opacity:0}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font:500 15px/1.6 "Noto Sans TC";cursor:pointer;margin-bottom:14px}
+.agree input{position:absolute;opacity:0;pointer-events:none}
+.agree i{flex:none;width:26px;height:26px;border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(147,169,198,.6);display:grid;place-items:center;transition:background .2s,box-shadow .2s,transform .4s var(--sp)}
+.agree i svg{width:16px;height:16px;stroke:#03101e;stroke-width:3;fill:none;opacity:0;transition:opacity .2s}
+.agree.on i{background:var(--cy);box-shadow:0 0 14px rgba(63,199,255,.6);transform:scale(1.08)}
+.agree.on i svg{opacity:1}
+.agree.bad{box-shadow:inset 0 0 0 1.5px var(--red);animation:shake .4s}
+
+/* 確認 */
+.sum{--r:28px;padding:6px 18px;margin-bottom:14px}
+.sum h3{font:700 14px "Noto Sans TC";color:var(--mute);margin:14px 0 2px;position:relative}
+.sum dl{margin:0;position:relative}
+.sum dl div{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.sum dl div:last-child{border-bottom:0}
+.sum dt{color:var(--mute);font:500 15px "Noto Sans TC";flex:none}
+.sum dd{margin:0;font:700 16px "Noto Sans TC";text-align:right;word-break:break-all}
+.sum .sigimg{display:block;max-width:100%;height:64px;margin:8px 0 12px auto;filter:invert(1) drop-shadow(0 0 6px rgba(63,199,255,.5));opacity:.92}
+.err{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:20px;background:rgba(255,77,106,.1);box-shadow:inset 0 0 0 1px rgba(255,77,106,.45);font:500 15px/1.6 "Noto Sans TC";color:#ffc2cd;margin-bottom:14px}
+
+/* 底部按鈕列 */
+#act{position:fixed;z-index:42;left:50%;bottom:calc(var(--sb) + 12px);transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:flex;gap:8px;padding:7px;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03)),rgba(14,26,52,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 0 0 1px rgba(255,255,255,.08),0 16px 44px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(24px) saturate(190%);backdrop-filter:blur(24px) saturate(190%);animation:up .6s var(--out) both}
+@keyframes up{from{transform:translate(-50%,40px);opacity:0}}
+#act .btn{flex:1;min-height:52px}
+#act .btn.back{flex:0 0 auto;width:96px;padding:0;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* 完成票券 */
+.done-h{text-align:center;margin:8px 0 18px}
+.done-h .ok{width:68px;height:68px;margin:0 auto 14px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(180deg,#fff0c4,#ffd37a 55%,#e3a947);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 0 34px rgba(255,211,122,.5);animation:pop .7s cubic-bezier(.2,1.6,.4,1) both}
+.done-h .ok svg{width:34px;height:34px;stroke:#2a1a02;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.done-h h2{font:900 clamp(32px,9vw,40px) "Noto Sans TC"}
+.done-h p{color:var(--mute);margin:6px 0 0;font:500 15px "Noto Sans TC"}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ticket{--r:32px;padding:22px 20px 20px;text-align:center;overflow:hidden;margin-bottom:16px}
+.ticket .wm{position:absolute;right:-18px;bottom:-46px;font:900 170px/1 Orbitron;color:transparent;-webkit-text-stroke:1.5px rgba(120,210,255,.12);pointer-events:none}
+.ticket .lbl{font:700 12px Orbitron;letter-spacing:.38em;color:var(--cy);position:relative}
+.ticket .no{font:900 clamp(84px,26vw,118px)/1 Orbitron;margin:10px 0 6px;color:#fff;text-shadow:0 0 30px rgba(63,199,255,.7),0 0 4px rgba(63,199,255,.9);position:relative;letter-spacing:.04em}
+.ticket .nm{font:900 22px "Noto Sans TC";position:relative}
+.ticket .tp{color:var(--mute);font:500 15px "Noto Sans TC";position:relative}
+.ticket .cut{position:relative;height:0;border-top:1.5px dashed rgba(147,169,198,.3);margin:18px -20px 16px}
+.ticket .cut::before,.ticket .cut::after{content:"";position:absolute;top:-12px;width:24px;height:24px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ticket .cut::before{left:-12px}.ticket .cut::after{right:-12px}
+.ticket .foot{display:flex;justify-content:space-around;position:relative}
+.ticket .foot div{display:grid;gap:2px}
+.ticket .foot b{font:900 20px Orbitron}
+.ticket .foot span{font:500 13px "Noto Sans TC";color:var(--mute)}
+.ticket.pulse{animation:tk 1s var(--out) both}
+@keyframes tk{from{transform:translateY(30px) scale(.94);opacity:0;filter:blur(8px)}}
+.next{--r:28px;padding:16px 18px;margin-bottom:14px}
+.next h3{font:900 18px "Noto Sans TC";margin-bottom:10px;position:relative}
+.next ol{margin:0;padding:0;list-style:none;display:grid;gap:12px;position:relative}
+.next li{display:flex;gap:12px;align-items:flex-start;font:500 15px/1.6 "Noto Sans TC"}
+.next li i{flex:none;width:28px;height:28px;border-radius:10px;display:grid;place-items:center;font:900 14px Orbitron;font-style:normal;color:var(--cy);background:rgba(63,199,255,.1);box-shadow:inset 0 0 0 1px rgba(63,199,255,.4)}
+.next li.ok i{color:#2a1a02;background:var(--gold);box-shadow:0 0 12px rgba(255,211,122,.5)}
+.next li b{color:var(--ink)}
+.next li span{color:var(--mute)}
+.btn.line.glow{animation:gl 1.6s ease-in-out infinite}
+@keyframes gl{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 6px rgba(6,199,85,.18),0 10px 34px rgba(6,199,85,.6)}}
+.closed{--r:32px;padding:30px 22px;text-align:center;margin-top:24px}
+.closed h2{font:900 30px "Noto Sans TC";position:relative}
+.closed p{color:var(--mute);font:500 16px "Noto Sans TC";position:relative}
+#cf{position:fixed;inset:0;z-index:71;pointer-events:none;width:100%;height:100%}
+
+/* 動態島通知 */
+#island{position:fixed;z-index:80;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);width:118px;height:36px;border-radius:18px;background:#000;box-shadow:0 12px 34px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.07);display:flex;align-items:center;padding:0 16px 0 14px;overflow:hidden;opacity:0;pointer-events:none;transition:width .6s var(--sp),height .6s var(--sp),border-radius .6s var(--sp),opacity .3s}
+#island.on{opacity:1}
+#island.open{width:min(380px,calc(100vw - 24px));height:60px;border-radius:30px}
+#island .c{display:flex;align-items:center;gap:10px;min-width:0;flex:1;white-space:nowrap;font:600 15px "Noto Sans TC";opacity:0;transform:scale(.92);transition:opacity .25s,transform .45s var(--sp)}
+#island .c>span{overflow:hidden;text-overflow:ellipsis}
+#island.open .c{opacity:1;transform:none;transition-delay:.12s}
+#island.bad{box-shadow:0 0 0 1.5px rgba(255,77,106,.75),0 12px 34px rgba(0,0,0,.55)}
+#island .d{width:10px;height:10px;border-radius:50%;flex:none;background:var(--cy);box-shadow:0 0 10px var(--cy)}
+#island.bad .d{background:var(--red);box-shadow:0 0 10px var(--red)}
+#dp{position:fixed;top:calc(var(--st) + 64px);right:12px;z-index:45;width:min(290px,calc(100vw - 24px));padding:16px;display:grid;gap:8px;--r:26px}
+#dp p{margin:0 0 4px;font:500 14px "Noto Sans TC";color:var(--mute);position:relative}
+#dp .btn{min-height:44px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="bg"><canvas id="aur"></canvas><div id="fac"></div></div>
+<div id="eT"></div><div id="eB"></div>
+<header id="top">
+ <div class="cap brand"><i></i>寒假友誼賽</div>
+ <div class="sp"></div>
+ <button class="cap tst" id="testcap" hidden>測試</button>
+ <span class="cap clk" id="clock"></span>
+</header>
+<main id="main"><section class="view" id="view"></section></main>
+<nav id="act" hidden></nav>
+<canvas id="cf" hidden></canvas>
+<div id="island" aria-live="polite"></div>
+<div id="dp" class="glass frost" hidden>
+ <p>測試模式：資料只存在這台裝置，跟後台預覽共用。</p>
+ <button class="btn" data-act="fill">自動填入假資料</button>
+ <button class="btn" data-act="forget">忘記我的報名（回到首頁）</button>
+ <button class="btn" data-act="toggleclose">切換：報名已截止</button>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+{
+/* ================= 設定（之後改內容只動這裡） ================= */
+const FBCFG = {apiKey:"AIzaSyA0800s7QG_gyATSQfJ9YkyKPzxQBMzmb8",authDomain:"clpb-winter.firebaseapp.com",projectId:"clpb-winter",storageBucket:"clpb-winter.firebasestorage.app",messagingSenderId:"1099258559744",appId:"1:1099258559744:web:54f5c220e02cc86a6987e5"};
+const DEMO = typeof firebase==='undefined' || !FBCFG; // 連不到 Firebase（例如 Claude 預覽）就用測試模式
+const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime(); // 1/5 23:59:59 截止
+const GAME = {year:2027,date:'1/29', dow:'五', fee:300, org:'國立中央大學附屬中壢高級中學撞球社'};
+const LINE_URL = 'https://line.me/R/ti/g/bSujFSfssQ';
+const KEY='wc-demo-v1', KDONE='wc-done-v1', KDRAFT='wc-draft-v1';
+
+/* ================= 小工具 ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(k,s=localStorage)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}};
+const sv=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch(e){}};
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad2=n=>String(n).padStart(2,'0');
+const pad3=n=>String(n).padStart(3,'0');
+let closeOverride=false;
+const isClosed=()=>closeOverride||Date.now()>=CLOSE_AT;
+
+/* ================= 資料驗證 ================= */
+function twid(v){ v=String(v).toUpperCase(); if(!/^[A-Z][1289]\d{8}$/.test(v)) return false; const c='ABCDEFGHJKLMNPQRSTUVXYWZIO'.indexOf(v[0])+10; let s=Math.floor(c/10)+(c%10)*9; for(let i=1;i<9;i++) s+=+v[i]*(9-i); return (s+ +v[9])%10===0; }
+function rocOk(y,m,d){ if(!/^\d{2,3}$/.test(y)||!/^\d{1,2}$/.test(m)||!/^\d{1,2}$/.test(d)) return false; const Y=+y+1911, dt=new Date(Y,+m-1,+d); return +y>=70&&+y<=115&&dt.getFullYear()===Y&&dt.getMonth()===+m-1&&dt.getDate()===+d; }
+const V={
+ cls:v=>/^\d{3,4}$/.test(v)||'請輸入班級，例如 215',
+ seat:v=>(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=60)||'請輸入座號',
+ name:v=>(v.trim().length>=2&&v.trim().length<=20)||'請輸入姓名',
+ email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Email 格式不對',
+ idno:v=>twid(v)||'身分證字號格式不對，請再檢查一次',
+ dob:()=>rocOk(F.by,F.bm,F.bd)||'請輸入正確的民國生日，例如 93 / 4 / 14',
+ parent:v=>(v.trim().length>=2&&v.trim().length<=20)||'請輸入家長姓名',
+ phone:v=>/^09\d{8}$/.test(v)||'請輸入 09 開頭的 10 碼手機',
+};
+
+/* ================= 表單狀態 ================= */
+const BLANK={type:null,cls:'',seat:'',name:'',email:'',idno:'',by:'',bm:'',bd:'',parent:'',phone:'',agree:false,sig:null,strokes:[],sigAt:null};
+let F={...BLANK,...(ld(KDRAFT,sessionStorage)||{})};
+const save=()=>sv(KDRAFT,F,sessionStorage);
+const FLOW={s:['who','stu','ins','sign','check'],o:['who','out','check']};
+const SN={who:'身分',stu:'資料',ins:'保險',sign:'簽名',out:'資料',check:'確認'};
+const FIELDS={stu:['cls','seat','name','email'],ins:['idno','dob','parent'],out:['name','phone']};
+let step='home', submitting=false, lastErr=null;
+const birth=()=>`${+F.by}/${pad2(+F.bm)}/${pad2(+F.bd)}`;
+const keyOf=f=>f.type==='s'?`s${f.cls}-${+f.seat}`:`o${f.phone}`;
+const maskId=v=>v?v.slice(0,3)+'••••'+v.slice(-3):'';
+
+/* ================= 資料層 ================= */
+function payload(f,no){
+ const base={no,type:f.type,name:f.name.trim(),at:Date.now(),paid:false};
+ if(f.type==='s') Object.assign(base,{cls:f.cls,seat:String(+f.seat)}); else base.phone=f.phone;
+ const sec=f.type==='s'?{email:f.email.trim(),idno:f.idno.toUpperCase(),birth:birth(),parent:f.parent.trim(),sig:f.sig,sigAt:f.sigAt||Date.now()}:null;
+ return [base,sec];
+}
+let submit;
+if(DEMO){
+ submit=f=>new Promise((ok,no)=>setTimeout(()=>{
+  if(isClosed()) return no(new Error('closed'));
+  const d=ld(KEY)||{n:0,regs:{},secret:{}}, k=keyOf(f);
+  if(d.regs[k]) return no(new Error('dup'));
+  const n=d.n+1, [b,s]=payload(f,n); d.n=n; d.regs[k]=b; if(s) d.secret[k]=s; sv(KEY,d); ok(n);
+ },800));
+} else {
+ firebase.initializeApp(FBCFG);
+ const db=firebase.firestore();
+ submit=f=>{
+  if(isClosed()) return Promise.reject(new Error('closed'));
+  const k=keyOf(f), cr=db.doc('meta/counter');
+  return db.runTransaction(async tx=>{
+   const c=await tx.get(cr), n=((c.data()||{}).n||0)+1, [b,s]=payload(f,n);
+   tx.update(cr,{n}); tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
+   return n;
+  }).catch(e=>{ if(e.code==='permission-denied') throw new Error(isClosed()?'closed':'dup'); throw e; });
+ };
+}
+
+/* ================= 背景：流動光暈＋玻璃切面 ================= */
+function aurora(){
+ const c=$('#aur'), x=c.getContext('2d'), K=6; let W=0,H=0;
+ const size=()=>{ W=Math.max(48,Math.ceil(innerWidth/K)); H=Math.max(48,Math.ceil(innerHeight/K)); c.width=W; c.height=H; };
+ size(); addEventListener('resize',size);
+ const B=[['63,199,255',.62,.8,.1,.16,.1,.00013,0],['38,92,255',.66,.1,.45,.16,.14,.00011,1.7],['22,200,190',.46,.3,.95,.2,.08,.00009,3.1],['255,200,110',.36,.95,.85,.1,.12,.00012,4.2],['110,135,255',.4,.55,.6,.22,.16,.00008,2.3]];
+ const draw=t=>{
+  x.globalCompositeOperation='source-over';
+  const bg=x.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#071125'); bg.addColorStop(.55,'#04070F'); bg.addColorStop(1,'#050913');
+  x.fillStyle=bg; x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='lighter';
+  const m=Math.max(W,H);
+  for(const [col,r,bx,by,ax,ay,sp,ph] of B){ const cx=(bx+Math.sin(t*sp+ph)*ax)*W, cy=(by+Math.cos(t*sp*1.3+ph)*ay)*H, rr=r*m*(1+.1*Math.sin(t*sp*2.1+ph)); const g=x.createRadialGradient(cx,cy,0,cx,cy,rr); g.addColorStop(0,`rgba(${col},.44)`); g.addColorStop(.42,`rgba(${col},.16)`); g.addColorStop(1,`rgba(${col},0)`); x.fillStyle=g; x.fillRect(0,0,W,H); }
+  const gp=(t%12000)/12000;
+  if(gp>.62){ const k=(gp-.62)/.38, gx=(-.5+k*2)*W; x.save(); x.translate(gx,H/2); x.rotate(.38); const g=x.createLinearGradient(-W*.12,0,W*.12,0); g.addColorStop(0,'rgba(190,235,255,0)'); g.addColorStop(.5,`rgba(190,235,255,${.16*Math.sin(k*Math.PI)})`); g.addColorStop(1,'rgba(190,235,255,0)'); x.fillStyle=g; x.fillRect(-W*.12,-H*1.5,W*.24,H*3); x.restore(); }
+ };
+ if(reduced()){ draw(0); return; }
+ let f=0; (function loop(t){ if(!document.hidden&&(f++&1)===0) draw(t||0); requestAnimationFrame(loop); })(0);
+}
+function facets(){
+ let sd=29; const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+ const W=1600,H=1000,cx=300,cy=160,A=18,RS=[0,70,170,310,500,740,1040,1450,1950];
+ const ang=[...Array(A)].map((_,i)=>(i+.3+rnd()*.5)/A*Math.PI*2);
+ const PT=RS.map((r,k)=>ang.map(a=>{ if(!k) return [cx,cy]; const rr=r*(.82+rnd()*.36), aa=a+(rnd()-.5)*.1; return [cx+Math.cos(aa)*rr,cy+Math.sin(aa)*rr]; }));
+ let polys='', lines='';
+ for(let k=0;k<RS.length-1;k++) for(let i=0;i<A;i++){
+  const j=(i+1)%A, pts=k?[PT[k][i],PT[k][j],PT[k+1][j],PT[k+1][i]]:[PT[0][0],PT[1][j],PT[1][i]];
+  const v=rnd(), al=(v<.1?.05+rnd()*.04:rnd()*.025).toFixed(3), tint=rnd()<.2?'255,215,140':'200,232,255';
+  polys+=`<polygon points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="rgba(${tint},${al})"/>`;
+  if(rnd()<.32) lines+=`<line x1="${PT[k][i][0].toFixed(1)}" y1="${PT[k][i][1].toFixed(1)}" x2="${PT[k+1][i][0].toFixed(1)}" y2="${PT[k+1][i][1].toFixed(1)}"/>`;
+ }
+ $('#fac').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="fd" cx="${cx/W}" cy="${cy/H}" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="mk"><rect width="${W}" height="${H}" fill="url(#fd)"/></mask></defs><g mask="url(#mk)"><g stroke="rgba(170,220,255,.1)" stroke-width=".8">${polys}</g><g stroke="rgba(210,238,255,.28)" stroke-width="1">${lines}</g><circle cx="${cx}" cy="${cy}" r="4" fill="rgba(225,245,255,.6)"/></g></svg>`;
+}
+
+/* ================= 動態島通知 ================= */
+const IQ=[]; let ibusy=false;
+function toast(t,k=''){ if(IQ.length>=2) return; IQ.push([t,k]); pump(); }
+function pump(){
+ if(ibusy||!IQ.length) return;
+ ibusy=true; const [t,k]=IQ.shift(), el=$('#island');
+ el.className='on '+k; el.innerHTML=`<div class="c"><i class="d"></i><span>${esc(t)}</span></div>`;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('open')));
+ setTimeout(()=>el.classList.remove('open'),2600);
+ setTimeout(()=>{ el.classList.remove('on'); setTimeout(()=>{ ibusy=false; pump(); },320); },3050);
+}
+
+/* ================= 圖示 ================= */
+const IC={
+ school:'<path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.6v4.6c1.4 1.3 3 2 5 2s3.6-.7 5-2v-4.6"/><path d="M21 9.5v5"/>',
+ friend:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.8-3.4 3-5.2 5.5-5.2s4.7 1.8 5.5 5.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.6 14.1c2.4.1 4.2 1.7 4.9 4.9"/>',
+ lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
+ line:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2c-5.2 0-9.4 3.4-9.4 7.6 0 3.8 3.3 6.9 7.8 7.5.3.1.7.2.8.5.1.2.1.6 0 .8l-.1.8c0 .2-.2.9.8.5s5.5-3.2 7.5-5.5c1.4-1.5 2-3 2-4.6 0-4.2-4.2-7.6-9.4-7.6zM8.3 13.2H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.2h1.4a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l1.9 2.6V9a.5.5 0 0 1 1 0zm3-2.3a.5.5 0 0 1 0 1h-1.4v.8h1.4a.5.5 0 0 1 0 1h-1.9a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 0 1h-1.4v.9z"/></svg>',
+};
+const svg=(p,cls='')=>`<svg viewBox="0 0 24 24" class="${cls}">${p}</svg>`;
+
+/* ================= 畫面 ================= */
+function stepsBar(){
+ const fl=FLOW[F.type||'s'], i=fl.indexOf(step);
+ return `<div class="steps glass frost">${fl.map((s,k)=>`${k?`<span class="ln ${k<=i?'ok':''}"></span>`:''}<div class="s ${k<i?'ok':k===i?'now':''}"><i></i>${SN[s]}</div>`).join('')}</div>`;
+}
+const fld=(k,label,o={})=>`<label class="fld" data-f="${k}"><span class="lb">${label}<i>*</i></span><input data-k="${k}" type="${o.type||'text'}" ${o.im?`inputmode="${o.im}"`:''} ${o.max?`maxlength="${o.max}"`:''} ${o.ac?`autocomplete="${o.ac}"`:'autocomplete="off"'} ${o.cap?'autocapitalize="characters"':''} placeholder="${esc(o.ph||'')}" value="${esc(F[k])}" enterkeyhint="next"><em class="er"></em>${o.hint?`<small>${o.hint}</small>`:''}</label>`;
+function consent(){
+ const u=(v,ph)=>`<u>${esc(v||ph)}</u>`;
+ const d=new Date(F.sigAt||Date.now());
+ return `<div class="paper glass frost">
+  <h3>家長同意書</h3>
+  <p>本人 ${u(F.parent,'家長姓名')} 為 ${u(F.cls,'班級')} 班 ${u(F.seat,'座號')} 號學生 ${u(F.name,'學生姓名')} 之家長（監護人），同意其參加${esc(GAME.org)}舉辦之「寒假友誼賽」（${GAME.year} 年 ${esc(GAME.date)}）。</p>
+  <p>本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。</p>
+  <p>簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p>
+  <span class="tbd">※ 條文暫定，之後換成社上正式版本</span>
+ </div>`;
+}
+const V_={
+ home(){
+  const mine=ld(KDONE);
+  if(mine) return `
+   <div class="hero"><div class="eyebrow">CLPB・WINTER CUP</div></div>
+   <div class="done-h" style="margin-top:20px"><h2>你已經報名了</h2><p>當天報到時說出你的編號</p></div>
+   ${ticket(mine,false)}
+   <a class="btn line wide rz" href="${LINE_URL}" target="_blank" rel="noopener">${IC.line}加入友誼賽 LINE 群組</a>
+   <button class="lnk rz" data-act="another">幫其他人報名</button>`;
+  return `
+   <div class="hero">
+    <div class="eyebrow">CLPB・WINTER CUP</div>
+    <h1><small>撞球社</small>寒假友誼賽</h1>
+    <p>壢中生、外校朋友都歡迎</p>
+   </div>
+   <div class="facts">
+    <div class="fact glass frost cy"><b>${esc(GAME.date)}<em>（${GAME.dow}）</em></b><span>比賽日</span></div>
+    <div class="fact glass frost"><b>1/5</b><span>報名截止</span></div>
+    <div class="fact glass frost gold"><b>${GAME.fee}<em>元</em></b><span>當天現場繳</span></div>
+   </div>
+   ${isClosed()?`<div class="closed glass frost"><h2>報名已截止</h2><p>有問題請找撞球社幹部</p></div>`:`
+   <div class="cd glass frost"><div class="k">報名倒數</div><div class="t" id="cdt"></div></div>
+   <button class="btn pri wide" data-act="start">開始報名</button>
+   <div class="rules glass frost">
+    <h3>報名須知</h3>
+    <ul>
+     <li>中大壢中學生要填<b>保險資料</b>，並請<b>家長線上簽名</b></li>
+     <li>報名完成會拿到<b>報名編號</b>，請截圖存起來</li>
+     <li>比賽當天報到時說出編號、繳 <b>${GAME.fee} 元</b>，就能拿到登入 PIN</li>
+     <li>記得加入友誼賽 <b>LINE 群組</b>，賽程和通知都在裡面</li>
+    </ul>
+   </div>`}`;
+ },
+ who(){ return `${stepsBar()}
+  <div class="hd2"><h2>你是哪一種參賽者？</h2><p>選一個就會進到下一步</p></div>
+  <div class="pick">
+   <button class="choice glass frost s ${F.type==='s'?'sel':''}" data-type="s"><i class="ic">${svg(IC.school)}</i><b>中大壢中學生</b><span>填學生資料、保險資料，家長線上簽名</span><em>大約 3 分鐘</em></button>
+   <button class="choice glass frost o ${F.type==='o'?'sel':''}" data-type="o"><i class="ic">${svg(IC.friend)}</i><b>外校朋友</b><span>只要填姓名和手機</span><em>大約 30 秒</em></button>
+  </div>`; },
+ stu(){ return `${stepsBar()}
+  <div class="hd2"><h2>學生資料</h2><p>請填你自己的資料</p></div>
+  <div class="card glass frost">
+   <div class="two">${fld('cls','班級',{im:'numeric',max:4,ph:'例：215'})}${fld('seat','座號',{im:'numeric',max:2,ph:'例：12'})}</div>
+   ${fld('name','姓名',{ph:'例：王小明',max:20,ac:'name'})}
+   ${fld('email','Email',{type:'email',im:'email',ph:'name@example.com',ac:'email'})}
+  </div>`; },
+ ins(){ return `${stepsBar()}
+  <div class="hd2"><h2>保險資料</h2><p>比賽當天的保險要用</p></div>
+  <div class="note">${svg(IC.lock)}<div>這頁的資料只拿來辦比賽保險，只有後台看得到，不會公開。</div></div>
+  <div class="card glass frost">
+   ${fld('idno','學生身分證字號',{max:10,ph:'例：A123456789',cap:1})}
+   <div class="fld" data-f="dob"><span class="lb">學生出生年月日（民國）<i>*</i></span>
+    <div class="dob">
+     <label><input data-k="by" inputmode="numeric" maxlength="3" placeholder="93" value="${esc(F.by)}" autocomplete="off"><span>年</span></label>
+     <label><input data-k="bm" inputmode="numeric" maxlength="2" placeholder="4" value="${esc(F.bm)}" autocomplete="off"><span>月</span></label>
+     <label><input data-k="bd" inputmode="numeric" maxlength="2" placeholder="14" value="${esc(F.bd)}" autocomplete="off"><span>日</span></label>
+    </div><em class="er"></em></div>
+   ${fld('parent','家長姓名',{ph:'例：王大明',max:20})}
+  </div>`; },
+ sign(){ return `${stepsBar()}
+  <div class="hd2"><h2>家長簽名</h2><p>請家長看過內容後，用手指在下面簽名</p></div>
+  ${consent()}
+  <div class="sigwrap glass frost">
+   <div class="top"><b>家長簽名</b><button data-act="clearsig">清除重簽</button></div>
+   <div id="sigbox" class="${F.strokes.length?'has':''}"><div class="base"></div><div class="ph">請家長在這裡簽名</div><canvas id="sig"></canvas></div>
+  </div>
+  <label class="agree ${F.agree?'on':''}" id="agree"><input type="checkbox" ${F.agree?'checked':''}><i>${svg(IC.check)}</i><span>我是學生家長（監護人），已經看過並同意上面的內容。</span></label>`; },
+ out(){ return `${stepsBar()}
+  <div class="hd2"><h2>基本資料</h2><p>歡迎來玩！</p></div>
+  <div class="card glass frost">
+   ${fld('name','姓名',{ph:'例：王小明',max:20,ac:'name'})}
+   ${fld('phone','手機',{type:'tel',im:'numeric',max:10,ph:'0912345678',ac:'tel',hint:'比賽當天有狀況時聯絡你用'})}
+  </div>`; },
+ check(){
+  const row=(k,v)=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
+  return `${stepsBar()}
+  <div class="hd2"><h2>確認資料</h2><p>有錯的話按「上一步」回去改</p></div>
+  ${lastErr?`<div class="err">${svg(IC.warn).replace('<svg','<svg style="flex:none;width:22px;height:22px;stroke:#ff8aa0;fill:none;stroke-width:1.8"')}<div>${lastErr}</div></div>`:''}
+  <div class="sum glass frost">
+   <h3>${F.type==='s'?'學生資料':'基本資料'}</h3>
+   <dl>${row('身分',F.type==='s'?'中大壢中學生':'外校朋友')}${F.type==='s'?row('班級座號',`${F.cls} 班 ${+F.seat} 號`):''}${row('姓名',F.name.trim())}${F.type==='s'?row('Email',F.email.trim()):row('手機',F.phone)}</dl>
+   ${F.type==='s'?`<h3>保險資料</h3><dl>${row('身分證字號',maskId(F.idno.toUpperCase()))}${row('出生年月日',`民國 ${birth()}`)}${row('家長姓名',F.parent.trim())}</dl>
+   <h3>家長簽名</h3>${F.sig?`<img class="sigimg" src="${F.sig}" alt="家長簽名">`:''}`:''}
+  </div>`; },
+ done(){
+  const mine=ld(KDONE);
+  return `<div class="done-h"><div class="ok">${svg(IC.check)}</div><h2>報名成功！</h2><p>請截圖存下這張報名券</p></div>
+  ${ticket(mine,true)}
+  <a class="btn line wide glow" id="joinline" href="${LINE_URL}" target="_blank" rel="noopener" style="margin-bottom:14px">${IC.line}加入友誼賽 LINE 群組</a>
+  <div class="next glass frost">
+   <h3>接下來</h3>
+   <ol>
+    <li id="nx1"><i>1</i><div><b>加入友誼賽 LINE 群組</b><br><span>賽程和比賽通知都會在群組公布</span></div></li>
+    <li><i>2</i><div><b>${esc(GAME.date)}（${GAME.dow}）當天報到</b><br><span>跟門口幹部說你的報名編號</span></div></li>
+    <li><i>3</i><div><b>繳 ${GAME.fee} 元，拿登入 PIN</b><br><span>之後用 PIN 登入賽程系統看自己的比賽</span></div></li>
+   </ol>
+  </div>
+  <button class="lnk" data-act="another">幫其他人報名</button>`;
+ },
+};
+function ticket(m,anim){
+ return `<div class="ticket glass frost ${anim?'pulse':'rz'}"><div class="wm">${pad3(m.no)}</div>
+  <div class="lbl">ENTRY NO.</div>
+  <div class="no" id="tno">${anim?'000':pad3(m.no)}</div>
+  <div class="nm">${esc(m.name)}</div>
+  <div class="tp">${m.type==='s'?`中大壢中・${esc(m.cls)} 班 ${esc(m.seat)} 號`:'外校朋友'}</div>
+  <div class="cut"></div>
+  <div class="foot"><div><b class="o">${esc(GAME.date)}</b><span>比賽日</span></div><div><b class="o">${GAME.fee}</b><span>當天繳費（元）</span></div></div>
+ </div>`;
+}
+
+function render(anim=true){
+ const v=$('#view');
+ v.innerHTML=V_[step]();
+ const fl=F.type?FLOW[F.type]:null, inFlow=fl&&fl.includes(step);
+ const act=$('#act');
+ if(inFlow){
+  const last=step==='check';
+  act.hidden=false;
+  act.innerHTML=`<button class="btn back" data-act="back">上一步</button>${step==='who'?'':`<button class="btn pri" data-act="next" ${submitting?'disabled':''}>${submitting?'<i class="spin"></i>送出中…':last?'確認送出':'下一步'}</button>`}`;
+ } else if(step==='who'){
+  act.hidden=false; act.innerHTML=`<button class="btn back" data-act="back">上一步</button>`;
+ } else act.hidden=true;
+ if(step==='sign') sigPad();
+ if(step==='done') countUp();
+ if(step==='home') tick();
+ $('#main').scrollTop=0;
+ if(anim&&!reduced()){
+  let i=0; [...v.children].forEach(c=>{ if(c.classList.contains('pulse')) return; c.classList.add('rz'); c.style.setProperty('--i',i++); });
+  v.classList.remove('enter'); void v.offsetWidth; v.classList.add('enter');
+  clearTimeout(render.t); render.t=setTimeout(()=>v.classList.remove('enter'),1400);
+ }
+}
+function go(s){ step=s; lastErr=null; render(); }
+
+/* ================= 驗證與流程 ================= */
+function setErr(k,msg){ const el=document.querySelector(`.fld[data-f="${k}"]`); if(!el) return; el.classList.toggle('bad',!!msg); el.querySelector('.er').textContent=msg||''; }
+function validate(s){
+ let first=null;
+ for(const k of FIELDS[s]||[]){ const r=V[k](F[k]??''); const msg=r===true?'':r; setErr(k,msg); if(msg&&!first) first=k; }
+ if(first){ const el=document.querySelector(`.fld[data-f="${first}"] input`); el&&el.focus({preventScroll:true}); document.querySelector(`.fld[data-f="${first}"]`).scrollIntoView({behavior:'smooth',block:'center'}); toast('有資料還沒填好','bad'); return false; }
+ if(s==='sign'){
+  const n=F.strokes.reduce((a,s)=>a+s.length,0);
+  if(n<12){ $('#sigbox').classList.add('bad'); toast('還沒簽名喔','bad'); $('#sigbox').scrollIntoView({behavior:'smooth',block:'center'}); return false; }
+  if(!F.agree){ const a=$('#agree'); a.classList.remove('bad'); void a.offsetWidth; a.classList.add('bad'); toast('請勾選同意','bad'); return false; }
+  F.sig=sigPNG(); F.sigAt=F.sigAt||Date.now(); save();
+ }
+ return true;
+}
+function next(){
+ const fl=FLOW[F.type], i=fl.indexOf(step);
+ if(step==='check') return send();
+ if(!validate(step)) return;
+ go(fl[i+1]);
+}
+function back(){
+ if(step==='who') return go('home');
+ const fl=FLOW[F.type], i=fl.indexOf(step);
+ go(fl[Math.max(0,i-1)]);
+}
+async function send(){
+ if(submitting) return;
+ if(isClosed()){ lastErr='報名已經截止了，有問題請找撞球社幹部。'; render(false); return; }
+ submitting=true; lastErr=null; render(false);
+ try{
+  const no=await submit(F);
+  const rec={no,name:F.name.trim(),type:F.type,cls:F.cls,seat:String(+F.seat)};
+  sv(KDONE,rec); F={...BLANK}; sessionStorage.removeItem(KDRAFT);
+  submitting=false; go('done');
+ }catch(e){
+  submitting=false;
+  lastErr=e.message==='dup'?(F.type==='s'?`${esc(F.cls)} 班 ${+F.seat} 號已經報名過了。如果不是你報的，請找撞球社幹部。`:'這支手機已經報名過了。如果不是你報的，請找撞球社幹部。'):e.message==='closed'?'報名已經截止了，有問題請找撞球社幹部。':'網路好像有問題，資料還在，再按一次「確認送出」。';
+  render(false); toast(e.message==='dup'?'已經報名過了':'送出失敗','bad');
+ }
+}
+
+/* ================= 簽名板 ================= */
+function drawStroke(x,s,W,H,w){
+ if(!s.length) return;
+ const P=s.map(p=>[p[0]*W,p[1]*H]);
+ x.lineWidth=w;
+ if(P.length===1){ x.beginPath(); x.arc(P[0][0],P[0][1],w/2,0,Math.PI*2); x.fill(); return; }
+ x.beginPath(); x.moveTo(P[0][0],P[0][1]);
+ for(let i=1;i<P.length-1;i++){ const mx=(P[i][0]+P[i+1][0])/2, my=(P[i][1]+P[i+1][1])/2; x.quadraticCurveTo(P[i][0],P[i][1],mx,my); }
+ const l=P[P.length-1]; x.lineTo(l[0],l[1]); x.stroke();
+}
+let sigRedraw=null;
+function sigPad(){
+ const box=$('#sigbox'), c=$('#sig'), x=c.getContext('2d');
+ const redraw=()=>{ const W=box.clientWidth,H=box.clientHeight; x.clearRect(0,0,W,H); x.lineCap=x.lineJoin='round'; x.strokeStyle=x.fillStyle='#EEF5FF'; x.shadowColor='rgba(63,199,255,.75)'; x.shadowBlur=7; F.strokes.forEach(s=>drawStroke(x,s,W,H,2.8)); };
+ const fit=()=>{ const d=Math.min(devicePixelRatio||1,3); c.width=box.clientWidth*d; c.height=box.clientHeight*d; x.setTransform(d,0,0,d,0,0); redraw(); };
+ sigRedraw=fit; fit();
+ let cur=null;
+ const pt=e=>{ const r=c.getBoundingClientRect(); return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))]; };
+ c.addEventListener('pointerdown',e=>{ e.preventDefault(); try{c.setPointerCapture(e.pointerId)}catch(_){} cur=[pt(e)]; F.strokes.push(cur); box.classList.add('has'); box.classList.remove('bad'); redraw(); });
+ c.addEventListener('pointermove',e=>{ if(!cur) return; const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; evs.forEach(ev=>cur.push(pt(ev))); redraw(); });
+ const up=()=>{ if(!cur) return; cur=null; F.sig=null; F.sigAt=Date.now(); save(); };
+ c.addEventListener('pointerup',up); c.addEventListener('pointercancel',up);
+}
+function sigPNG(){
+ const box=$('#sigbox'), W=box.clientWidth, H=box.clientHeight, k=900/W, c=document.createElement('canvas');
+ c.width=900; c.height=Math.round(H*k);
+ const x=c.getContext('2d'); x.lineCap=x.lineJoin='round'; x.strokeStyle=x.fillStyle='#0d1a33';
+ F.strokes.forEach(s=>drawStroke(x,s,c.width,c.height,2.8*k));
+ return c.toDataURL('image/png');
+}
+addEventListener('resize',()=>{ if(step==='sign'&&sigRedraw) sigRedraw(); });
+
+/* ================= 完成動畫 ================= */
+function countUp(){
+ const mine=ld(KDONE), el=$('#tno'); if(!mine||!el) return;
+ if(reduced()){ el.textContent=pad3(mine.no); return; }
+ const t0=performance.now(), D=1100;
+ (function f(t){ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=pad3(Math.round(mine.no*e)); if(k<1) requestAnimationFrame(f); else burst(); })(t0);
+}
+function burst(){
+ if(reduced()) return;
+ const c=$('#cf'); c.hidden=false; const d=Math.min(devicePixelRatio||1,2), W=innerWidth, H=innerHeight; c.width=W*d; c.height=H*d; const x=c.getContext('2d'); x.scale(d,d);
+ const r=$('#tno').getBoundingClientRect(), ox=r.left+r.width/2, oy=r.top+r.height/2;
+ const cols=['#3FC7FF','#FFD37A','#EEF5FF','#9ee6ff'];
+ const P=[...Array(70)].map(()=>{ const a=Math.random()*Math.PI*2, s=3+Math.random()*7; return {x:ox,y:oy,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,r:2+Math.random()*3.5,c:cols[Math.random()*4|0],l:1,rot:Math.random()*6,w:Math.random()<.5}; });
+ const t0=performance.now();
+ (function f(t){ x.clearRect(0,0,W,H); let alive=0;
+  for(const p of P){ p.vy+=.18; p.vx*=.985; p.x+=p.vx; p.y+=p.vy; p.l-=.012; p.rot+=.15; if(p.l<=0) continue; alive++; x.globalAlpha=Math.max(0,p.l); x.fillStyle=p.c; x.save(); x.translate(p.x,p.y); x.rotate(p.rot); if(p.w) x.fillRect(-p.r,-p.r/2.4,p.r*2,p.r/1.2); else { x.beginPath(); x.arc(0,0,p.r/1.6,0,7); x.fill(); } x.restore(); }
+  if(alive&&t-t0<3000) requestAnimationFrame(f); else { x.clearRect(0,0,W,H); c.hidden=true; } })(t0);
+}
+
+/* ================= 倒數 ================= */
+function tick(){
+ const ms=Math.max(0,CLOSE_AT-Date.now()), d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60;
+ const t=$('#cdt'); if(t) t.innerHTML=[[d,'天'],[h,'時'],[m,'分'],[s,'秒']].map(([v,l])=>`<div><b>${pad2(v)}</b><span>${l}</span></div>`).join('');
+ $('#clock').innerHTML=isClosed()?'<small>報名已截止</small>':`<small>截止</small> ${d}天 ${pad2(h)}:${pad2(m)}`;
+ if(isClosed()&&step==='home'&&t) render(false);
+}
+setInterval(tick,1000);
+
+/* ================= 事件 ================= */
+document.addEventListener('input',e=>{
+ const k=e.target.dataset&&e.target.dataset.k; if(!k) return;
+ let v=e.target.value;
+ if(['cls','seat','phone','by','bm','bd'].includes(k)){ v=v.replace(/\D/g,''); if(v!==e.target.value) e.target.value=v; }
+ if(k==='idno'){ v=v.toUpperCase().replace(/[^A-Z0-9]/g,''); if(v!==e.target.value) e.target.value=v; }
+ F[k]=v; save();
+ const fk=['by','bm','bd'].includes(k)?'dob':k;
+ const el=document.querySelector(`.fld[data-f="${fk}"]`); if(el&&el.classList.contains('bad')){ const r=V[fk](F[fk]??''); if(r===true) setErr(fk,''); }
+ // 生日：填滿自動跳下一格
+ if(k==='by'&&v.length===3||k==='bm'&&v.length===2){ const nx=e.target.closest('.dob').querySelectorAll('input')[k==='by'?1:2]; nx&&nx.focus(); }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'||!e.target.dataset||!e.target.dataset.k) return;
+ e.preventDefault(); const ins=[...document.querySelectorAll('#view input[data-k]')], i=ins.indexOf(e.target);
+ if(ins[i+1]) ins[i+1].focus(); else { e.target.blur(); next(); }
+});
+document.addEventListener('change',e=>{ if(e.target.closest('#agree')){ F.agree=e.target.checked; $('#agree').classList.toggle('on',F.agree); $('#agree').classList.remove('bad'); save(); } });
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-act],[data-type]'); if(!t) return;
+ if(t.dataset.type){
+  const ty=t.dataset.type; if(F.type&&F.type!==ty){ F={...BLANK}; } F.type=ty; save();
+  document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel',c===t));
+  setTimeout(()=>go(FLOW[ty][1]),260); return;
+ }
+ const a=t.dataset.act;
+ if(a==='start') go('who');
+ else if(a==='next') next();
+ else if(a==='back') back();
+ else if(a==='clearsig'){ F.strokes=[]; F.sig=null; F.sigAt=null; save(); $('#sigbox').classList.remove('has'); sigRedraw&&sigRedraw(); }
+ else if(a==='another'){ localStorage.removeItem(KDONE); F={...BLANK}; save(); go('who'); }
+ else if(a==='fill'){ $('#dp').hidden=true; const r=Math.floor(Math.random()*40)+1; if(!F.type) F.type='s'; Object.assign(F,{cls:String(200+Math.floor(Math.random()*20)+1),seat:String(r),name:['王小明','林家豪','陳柏宇','李宥辰','張書瑋'][r%5],email:'test@example.com',idno:'A123456789',by:'93',bm:'4',bd:'14',parent:'王大明',phone:'09'+String(Math.floor(Math.random()*1e8)).padStart(8,'0'),agree:true}); save(); render(false); toast('已填入假資料'); }
+ else if(a==='forget'){ $('#dp').hidden=true; localStorage.removeItem(KDONE); F={...BLANK}; save(); go('home'); }
+ else if(a==='toggleclose'){ $('#dp').hidden=true; closeOverride=!closeOverride; tick(); go('home'); toast(closeOverride?'模擬：報名已截止':'模擬：報名中'); }
+});
+document.addEventListener('click',e=>{ if(e.target.closest('#joinline')){ const li=$('#nx1'); li&&li.classList.add('ok'); li&&(li.querySelector('i').textContent='✓'); e.target.closest('#joinline').classList.remove('glow'); } });
+if(DEMO){ $('#testcap').hidden=false; $('#testcap').onclick=()=>{ $('#dp').hidden=!$('#dp').hidden; }; }
+
+/* ================= 開始 ================= */
+aurora(); facets();
+render(); tick();
+}
+</script>
+</body>
+</html>
