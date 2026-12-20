@@ -253,10 +253,10 @@ const IC={
 const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 
 /* ================= 資料層 ================= */
-let REGS={}, SEC={}, authed=false, ready=false;
+let REGS={}, SEC={}, CNT=0, authed=false, ready=false;
 let store;
 if(DEMO){
- const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; };
+ const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; CNT=d.n||0; };
  const push=f=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; f(d); sv(KEY,d); pull(); render(); };
  store={
   login(pw){ return new Promise((ok,no)=>setTimeout(()=>pw==='demo'?(sv(KME,1),authed=true,pull(),ready=true,ok()):no(new Error('bad')),450)); },
@@ -265,6 +265,7 @@ if(DEMO){
   pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); }); ok(pin); },500)); },
   unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); }); return Promise.resolve(); },
   del(k){ push(d=>{ delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
+  resetNo(){ push(d=>{ d.n=0; }); return Promise.resolve(); },
  };
  authed=!!ld(KME); if(authed){ pull(); ready=true; }
  addEventListener('storage',e=>{ if(e.key===KEY&&authed){ pull(); render(); } });
@@ -292,11 +293,12 @@ if(DEMO){
   },
   unpay(k){ return db.doc('regs/'+k).update({paid:false,paidAt:null}).catch(fail); },
   del(k){ const b=db.batch(); b.delete(db.doc('regs/'+k)); b.delete(db.doc('secret/'+k)); return b.commit().catch(fail); },
+  resetNo(){ return db.doc('meta/counter').set({n:0}).catch(fail); },
  };
  auth.onAuthStateChanged(u=>{
   un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; ready=false;
   authed=!!(u&&u.email===ADMIN_EMAIL);
-  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); }
+  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); }
   render();
  });
 }
@@ -330,7 +332,7 @@ function pump(){
 }
 
 /* ================= 畫面 ================= */
-let q='', filt='all', lastV=null, showId={};
+let q='', filt='all', lastV=null, showId={}, resetArm=false;
 const list=()=>Object.entries(REGS).map(([k,r])=>({k,...r})).sort((a,b)=>a.no-b.no);
 const sub=r=>r.type==='s'?`${esc(r.cls)} 班 ${esc(r.seat)} 號`:`外校・${esc(r.phone||'')}`;
 const F_={all:['全部',()=>true],unpaid:['未繳',r=>!r.paid],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
@@ -378,6 +380,7 @@ function mainV(){
   <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
   <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>一人一頁，可另存成 PDF</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
+  ${!n&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
  </div>`;
 }
 function render(){
@@ -519,6 +522,7 @@ document.addEventListener('click',async e=>{
  else if(a==='printone') printPages([[r,s]]);
  else if(a==='printall') printPages(list().filter(x=>x.type==='s').map(x=>[x,SEC[x.k]||{}]));
  else if(a==='csv') exportCSV();
+ else if(a==='resetno'){ if(!resetArm){ resetArm=true; render(); setTimeout(()=>{ resetArm=false; render(); },4000); return; } resetArm=false; if(Object.keys(REGS).length) return toast('名單不是空的，不能歸零','bad'); await store.resetNo(); toast('編號已歸零，下一位是 001'); }
  else if(a==='copylink'){ const u=new URL('./',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製報名頁連結'); }catch(_){ prompt('複製這個連結',u); } }
  else if(a==='seed'){ $('#dp').hidden=true; seed(); store.refresh(); toast('已產生 28 筆假報名'); }
  else if(a==='wipe'){ $('#dp').hidden=true; sv(KEY,{n:0,regs:{},secret:{}}); store.refresh(); toast('已清空'); }
