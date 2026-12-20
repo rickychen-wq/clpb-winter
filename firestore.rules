@@ -13,9 +13,14 @@ service cloud.firestore {
     // 報名編號計數器：每次只能 +1
     match /meta/counter {
       allow read: if true;
+      // 一般人只能在「同時新增一筆報名」時讓編號 +1（k = 那筆報名的 key）
       allow update: if isAdmin() || (open()
-        && request.resource.data.keys().hasOnly(['n'])
-        && request.resource.data.n == resource.data.n + 1);
+        && request.resource.data.keys().hasOnly(['n', 'k'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.k is string
+        && !exists(/databases/$(database)/documents/regs/$(request.resource.data.k))
+        && existsAfter(/databases/$(database)/documents/regs/$(request.resource.data.k))
+        && getAfter(/databases/$(database)/documents/regs/$(request.resource.data.k)).data.no == request.resource.data.n);
       allow create, delete: if isAdmin();
     }
 
@@ -26,6 +31,7 @@ service cloud.firestore {
         && d.no is int
         && d.no == get(counter()).data.n + 1
         && getAfter(counter()).data.n == d.no
+        && getAfter(counter()).data.k == key
         && str(d.name, 2, 20)
         && d.at is number
         && ((d.type == 's' && str(d.cls, 3, 4) && str(d.seat, 1, 2) && key == 's' + d.cls + '-' + d.seat
@@ -37,6 +43,12 @@ service cloud.firestore {
     match /regs/{key} {
       allow read, update, delete: if isAdmin();
       allow create: if open() && validReg(key, request.resource.data);
+    }
+
+    // 後台操作紀錄：只能新增、不能改也不能刪
+    match /log/{id} {
+      allow read, create: if isAdmin();
+      allow update, delete: if false;
     }
 
     // 保險資料＋家長簽名（只有後台讀得到）

@@ -126,6 +126,13 @@ h1,h2,h3,h4{margin:0;line-height:1.15}
 .tool .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool b{font:700 16px "Noto Sans TC"}
 .tool span{font:500 13px "Noto Sans TC";color:var(--mute)}
+.logs{--r:24px;padding:4px 16px;margin-bottom:26px}
+.lg{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);position:relative}
+.lg:last-child{border-bottom:0}
+.lg .tm{font:700 13px Rajdhani;color:var(--mute);letter-spacing:.04em}
+.lg b{font:700 15px "Noto Sans TC";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg small{font:500 12px "Noto Sans TC";color:var(--mute);white-space:nowrap}
+.lg.none{display:block;text-align:center;color:var(--mute);font:500 14px "Noto Sans TC"}
 
 /* 底部抽屜 */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(2,5,12,.5);display:flex;align-items:flex-end;justify-content:center;animation:fd .3s both}
@@ -253,19 +260,23 @@ const IC={
 const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 
 /* ================= 資料層 ================= */
-let REGS={}, SEC={}, CNT=0, authed=false, ready=false;
+let REGS={}, SEC={}, LOG=[], CNT=0, authed=false, ready=false;
+// 操作紀錄：記下是哪種裝置做的，方便之後對照
+const DEV=(()=>{ const u=navigator.userAgent; const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'其他'; const b=/Line\//.test(u)?'LINE':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox/.test(u)?'Firefox':''; return (os+' '+b).trim(); })();
+const logEntry=(act,r)=>({act,no:r?r.no:null,name:r?r.name:'',at:Date.now(),dev:DEV});
 let store;
 if(DEMO){
- const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; CNT=d.n||0; };
+ const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; CNT=d.n||0; LOG=(d.log||[]).slice().sort((a,b)=>b.at-a.at).slice(0,50); };
+ const addLog=(d,e)=>{ (d.log=d.log||[]).push(e); };
  const push=f=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; f(d); sv(KEY,d); pull(); render(); };
  store={
   login(pw){ return new Promise((ok,no)=>setTimeout(()=>pw==='demo'?(sv(KME,1),authed=true,pull(),ready=true,ok()):no(new Error('bad')),450)); },
   refresh(){ pull(); render(); },
   logout(){ localStorage.removeItem(KME); authed=false; return Promise.resolve(); },
-  pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); }); ok(pin); },500)); },
-  unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); }); return Promise.resolve(); },
-  del(k){ push(d=>{ delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
-  resetNo(){ push(d=>{ d.n=0; }); return Promise.resolve(); },
+  pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); addLog(d,logEntry('pay',r)); }); ok(pin); },500)); },
+  unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); addLog(d,logEntry('unpay',d.regs[k])); }); return Promise.resolve(); },
+  del(k){ push(d=>{ addLog(d,logEntry('del',d.regs[k])); delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
+  resetNo(){ push(d=>{ d.n=0; addLog(d,logEntry('reset',null)); }); return Promise.resolve(); },
  };
  authed=!!ld(KME); if(authed){ pull(); ready=true; }
  addEventListener('storage',e=>{ if(e.key===KEY&&authed){ pull(); render(); } });
@@ -288,17 +299,17 @@ if(DEMO){
     catch(e){ if(e.code==='auth/email-already-in-use') throw new Error('這個編號的登入帳號已經存在，請找 Ricky 處理'); throw e; }
     finally{ a.signOut().catch(()=>{}); }
    }
-   await db.doc('regs/'+k).update({paid:true,paidAt:Date.now(),pin});
+   const b=db.batch(); b.update(db.doc('regs/'+k),{paid:true,paidAt:Date.now(),pin}); b.set(db.collection('log').doc(),logEntry('pay',r)); await b.commit();
    return pin;
   },
-  unpay(k){ return db.doc('regs/'+k).update({paid:false,paidAt:null}).catch(fail); },
-  del(k){ const b=db.batch(); b.delete(db.doc('regs/'+k)); b.delete(db.doc('secret/'+k)); return b.commit().catch(fail); },
-  resetNo(){ return db.doc('meta/counter').set({n:0}).catch(fail); },
+  unpay(k){ const b=db.batch(); b.update(db.doc('regs/'+k),{paid:false,paidAt:null}); b.set(db.collection('log').doc(),logEntry('unpay',REGS[k])); return b.commit().catch(fail); },
+  del(k){ const b=db.batch(); b.set(db.collection('log').doc(),logEntry('del',REGS[k])); b.delete(db.doc('regs/'+k)); b.delete(db.doc('secret/'+k)); return b.commit().catch(fail); },
+  resetNo(){ const b=db.batch(); b.set(db.doc('meta/counter'),{n:0}); b.set(db.collection('log').doc(),logEntry('reset',null)); return b.commit().catch(fail); },
  };
  auth.onAuthStateChanged(u=>{
   un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; ready=false;
   authed=!!(u&&u.email===ADMIN_EMAIL);
-  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); }
+  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); un.push(db.collection('log').orderBy('at','desc').limit(50).onSnapshot(sn=>{ LOG=sn.docs.map(d=>d.data()); if(ready) render(); },fail)); }
   render();
  });
 }
@@ -381,8 +392,11 @@ function mainV(){
   <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>一人一頁，可另存成 PDF</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
   ${!n&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
- </div>`;
+ </div>
+ <h3 class="sec">操作紀錄</h3>
+ <div class="logs glass frost">${LOG.length?LOG.map(e=>{ const [t,c]=LA[e.act]||[e.act,'']; return `<div class="lg"><span class="tm">${tm(e.at)}</span><span class="chip ${c}">${t}</span><b>${e.no?pad3(e.no)+' ':''}${esc(e.name||'')}</b><small>${esc(e.dev||'')}</small></div>`; }).join(''):'<div class="lg none">還沒有任何操作</div>'}</div>`;
 }
+const LA={pay:['收款','gold'],unpay:['改回未繳',''],del:['刪除','red'],reset:['編號歸零','cy']};
 function render(){
  const v=$('#view'), key=authed?'main':'login';
  // 打字中不整頁重畫，只更新列表區

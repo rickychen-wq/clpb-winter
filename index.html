@@ -324,7 +324,7 @@ if(DEMO){
   const k=keyOf(f), cr=db.doc('meta/counter');
   return db.runTransaction(async tx=>{
    const c=await tx.get(cr), n=((c.data()||{}).n||0)+1, [b,s]=payload(f,n);
-   tx.update(cr,{n}); tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
+   tx.update(cr,{n,k}); tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
    return n;
   }).catch(e=>{ if(e.code==='permission-denied') throw new Error(isClosed()?'closed':'dup'); throw e; });
  };
