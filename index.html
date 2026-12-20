@@ -273,12 +273,12 @@ const isClosed=()=>closeOverride||Date.now()>=CLOSE_AT;
 function twid(v){ v=String(v).toUpperCase(); if(!/^[A-Z][1289]\d{8}$/.test(v)) return false; const c='ABCDEFGHJKLMNPQRSTUVXYWZIO'.indexOf(v[0])+10; let s=Math.floor(c/10)+(c%10)*9; for(let i=1;i<9;i++) s+=+v[i]*(9-i); return (s+ +v[9])%10===0; }
 function rocOk(y,m,d){ if(!/^\d{2,3}$/.test(y)||!/^\d{1,2}$/.test(m)||!/^\d{1,2}$/.test(d)) return false; const Y=+y+1911, dt=new Date(Y,+m-1,+d); return +y>=70&&+y<=115&&dt.getFullYear()===Y&&dt.getMonth()===+m-1&&dt.getDate()===+d; }
 const V={
- cls:v=>/^\d{3,4}$/.test(v)||'請輸入班級，例如 215',
+ cls:v=>/^\d{3,4}$/.test(v)||'請輸入班級，例如 101',
  seat:v=>(/^\d{1,2}$/.test(v)&&+v>=1&&+v<=60)||'請輸入座號',
  name:v=>(v.trim().length>=2&&v.trim().length<=20)||'請輸入姓名',
  email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())||'Email 格式不對',
  idno:v=>twid(v)||'身分證字號格式不對，請再檢查一次',
- dob:()=>rocOk(F.by,F.bm,F.bd)||'請輸入正確的民國生日，例如 93 / 4 / 14',
+ dob:()=>rocOk(F.by,F.bm,F.bd)||'請輸入正確的民國生日，例如 89 / 1 / 1（西元 2000 年就是民國 89 年）',
  parent:v=>(v.trim().length>=2&&v.trim().length<=20)||'請輸入家長姓名',
  phone:v=>/^09\d{8}$/.test(v)||'請輸入 09 開頭的 10 碼手機',
 };
@@ -440,7 +440,7 @@ const V_={
  stu(){ return `${stepsBar()}
   <div class="hd2"><h2>學生資料</h2><p>請填你自己的資料</p></div>
   <div class="card glass frost">
-   <div class="two">${fld('cls','班級',{im:'numeric',max:4,ph:'例：215'})}${fld('seat','座號',{im:'numeric',max:2,ph:'例：12'})}</div>
+   <div class="two">${fld('cls','班級',{im:'numeric',max:4,ph:'例：101'})}${fld('seat','座號',{im:'numeric',max:2,ph:'例：01'})}</div>
    ${fld('name','姓名',{ph:'例：王小明',max:20,ac:'name'})}
    ${fld('email','Email',{type:'email',im:'email',ph:'name@example.com',ac:'email'})}
   </div>`; },
@@ -451,9 +451,9 @@ const V_={
    ${fld('idno','學生身分證字號',{max:10,ph:'例：A123456789',cap:1})}
    <div class="fld" data-f="dob"><span class="lb">學生出生年月日（民國）<i>*</i></span>
     <div class="dob">
-     <label><input data-k="by" inputmode="numeric" maxlength="3" placeholder="93" value="${esc(F.by)}" autocomplete="off"><span>年</span></label>
-     <label><input data-k="bm" inputmode="numeric" maxlength="2" placeholder="4" value="${esc(F.bm)}" autocomplete="off"><span>月</span></label>
-     <label><input data-k="bd" inputmode="numeric" maxlength="2" placeholder="14" value="${esc(F.bd)}" autocomplete="off"><span>日</span></label>
+     <label><input data-k="by" inputmode="numeric" maxlength="3" placeholder="89" value="${esc(F.by)}" autocomplete="off"><span>年</span></label>
+     <label><input data-k="bm" inputmode="numeric" maxlength="2" placeholder="1" value="${esc(F.bm)}" autocomplete="off"><span>月</span></label>
+     <label><input data-k="bd" inputmode="numeric" maxlength="2" placeholder="1" value="${esc(F.bd)}" autocomplete="off"><span>日</span></label>
     </div><em class="er"></em></div>
    ${fld('parent','家長姓名',{ph:'例：王大明',max:20})}
   </div>`; },
@@ -665,7 +665,7 @@ document.addEventListener('click',e=>{
  else if(a==='back') back();
  else if(a==='clearsig'){ F.strokes=[]; F.sig=null; F.sigAt=null; save(); $('#sigbox').classList.remove('has'); sigRedraw&&sigRedraw(); }
  else if(a==='another'){ localStorage.removeItem(KDONE); F={...BLANK}; save(); go('who'); }
- else if(a==='fill'){ $('#dp').hidden=true; const r=Math.floor(Math.random()*40)+1; if(!F.type) F.type='s'; Object.assign(F,{cls:String(200+Math.floor(Math.random()*20)+1),seat:String(r),name:['王小明','林家豪','陳柏宇','李宥辰','張書瑋'][r%5],email:'test@example.com',idno:'A123456789',by:'93',bm:'4',bd:'14',parent:'王大明',phone:'09'+String(Math.floor(Math.random()*1e8)).padStart(8,'0'),agree:true}); save(); render(false); toast('已填入假資料'); }
+ else if(a==='fill'){ $('#dp').hidden=true; const r=Math.floor(Math.random()*40)+1; if(!F.type) F.type='s'; Object.assign(F,{cls:'101',seat:String(r),name:['王小明','林家豪','陳柏宇','李宥辰','張書瑋'][r%5],email:'test@example.com',idno:'A123456789',by:'89',bm:'1',bd:'1',parent:'王大明',phone:'09'+String(Math.floor(Math.random()*1e8)).padStart(8,'0'),agree:true}); save(); render(false); toast('已填入假資料'); }
  else if(a==='forget'){ $('#dp').hidden=true; localStorage.removeItem(KDONE); F={...BLANK}; save(); go('home'); }
  else if(a==='toggleclose'){ $('#dp').hidden=true; closeOverride=!closeOverride; tick(); go('home'); toast(closeOverride?'模擬：報名已截止':'模擬：報名中'); }
 });

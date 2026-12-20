@@ -483,7 +483,7 @@ function seed(){
  const d={n:0,regs:{},secret:{}}; let n=0; const now=Date.now();
  const all=[...SN.map(nm=>['s',nm]),...ON.map(nm=>['o',nm])].sort(()=>Math.random()-.5);
  all.forEach(([t,nm],i)=>{ n++; const at=now-(28-i)*36e5*7;
-  if(t==='s'){ const cls=String([102,104,108,113,201,206,209,211,215,216][i%10]), seat=String(3+i), k=`s${cls}-${seat}`; d.regs[k]={no:n,type:'s',name:nm,cls,seat,at,paid:i%4===0,paidAt:i%4===0?now-6e5*i:null,pin:i%4===0?rndPin():undefined}; d.secret[k]={email:`student${n}@gmail.com`,idno:'A123456789',birth:`9${3+i%3}/0${1+i%9}/1${i%9}`,parent:nm[0]+'先生',sig,sigAt:at}; }
+  if(t==='s'){ const cls=String([101,103,105,108,112,201,204,207,211,218][i%10]), seat=String(3+i), k=`s${cls}-${seat}`; d.regs[k]={no:n,type:'s',name:nm,cls,seat,at,paid:i%4===0,paidAt:i%4===0?now-6e5*i:null,pin:i%4===0?rndPin():undefined}; d.secret[k]={email:`student${n}@gmail.com`,idno:'A123456789',birth:`9${3+i%3}/0${1+i%9}/1${i%9}`,parent:nm[0]+'先生',sig,sigAt:at}; }
   else { const phone='09'+String(10000000+i*2345677).slice(0,8), k=`o${phone}`; d.regs[k]={no:n,type:'o',name:nm,phone,at,paid:i%5===0,paidAt:i%5===0?now-6e5*i:null,pin:i%5===0?rndPin():undefined}; }
  });
  d.n=n; sv(KEY,d);
