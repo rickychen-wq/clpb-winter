@@ -7,8 +7,8 @@
 <meta name="robots" content="noindex">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>try{if(/Line\/\d/.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search)){var u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}}catch(e){}</script>
-<title>寒假友誼賽｜報名後台</title>
-<meta name="claude:search" content="撞球社寒假友誼賽的報名後台。用密碼登入後看所有報名者，搜尋編號或姓名，當天收 300 元報名費時按已收款並產生登入 PIN，查看保險資料和家長簽名，下載同意書、匯出 Excel。">
+<title>壢中杯｜報名後台</title>
+<meta name="claude:search" content="壢中杯撞球交流賽的報名後台。用密碼登入後看所有報名者，搜尋編號或姓名，當天收 300 元報名費時按已收款並產生登入 PIN，查看保險資料和家長簽名，下載同意書、匯出 Excel。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -202,7 +202,7 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
 <div id="bg"><canvas id="aur"></canvas></div>
 <div id="eT" hidden></div>
 <header id="top" hidden>
- <div class="cap brand"><i></i>友誼賽後台</div>
+ <div class="cap brand"><i></i>壢中杯後台</div>
  <div class="sp"></div>
  <button class="cap tst" id="testcap" hidden>測試</button>
  <button class="cap" data-act="logout">登出</button>
@@ -228,7 +228,7 @@ const DEMO = typeof firebase==='undefined' || !FBCFG;
 const ADMIN_EMAIL = 'admin@clpb-winter.app';
 const PLAYER_EMAIL = no=>`w${no}@clpb-winter.app`; // 賽程系統登入用帳號
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime();
-const GAME = {year:2027,date:'1/29',fee:300,org:'國立中央大學附屬中壢高級中學撞球社'};
+const GAME = {year:2027,date:'1/29',time:'13:00 – 17:00',venue:'準將撞球運動館',name:'壢中杯撞球交流賽',fee:300,org:'國立中央大學附屬中壢高級中學撞球社'};
 const KEY='wc-demo-v1', KME='wc-admin-demo';
 
 /* ================= 小工具 ================= */
@@ -343,9 +343,9 @@ function match(r){
 }
 function loginV(){
  return `<div class="login">
-  <div class="eyebrow">CLPB・WINTER CUP</div>
+  <div class="eyebrow">CLPB・壢中杯</div>
   <h1>報名後台</h1>
-  <p>撞球社寒假友誼賽</p>
+  <p>壢中杯 撞球交流賽</p>
   <div class="lbox glass frost">
    <div class="lock">${svg(IC.lock)}</div>
    <form id="lf" autocomplete="on">
@@ -428,14 +428,14 @@ function openSheet(k,keep=false){
 function consentParts(r,s){
  const d=new Date(s.sigAt||r.at);
  return {
-  p1:`本人 ${s.parent||'＿＿＿＿'} 為 ${r.cls} 班 ${r.seat} 號學生 ${r.name} 之家長（監護人），同意其參加${GAME.org}舉辦之「寒假友誼賽」（${GAME.year} 年 ${GAME.date}）。`,
+  p1:`本人 ${s.parent||'＿＿＿＿'} 為 ${r.cls} 班 ${r.seat} 號學生 ${r.name} 之家長（監護人），同意其參加${GAME.org}舉辦之「${GAME.name}」（${GAME.year} 年 ${GAME.date} ${GAME.time}，${GAME.venue}）。`,
   p2:'本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。',
   date:`簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,
  };
 }
 function pageHTML(r,s){
  const c=consentParts(r,s);
- return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p><p>${esc(c.p2)}</p><div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>寒假友誼賽 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
+ return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p><p>${esc(c.p2)}</p><div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>壢中杯 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
 }
 function printPages(items){
  if(!items.length){ toast('沒有可以列印的同意書','bad'); return; }
@@ -456,7 +456,7 @@ async function consentPNG(r,s){
  if(s.sig){ const im=new Image(); await new Promise(ok=>{im.onload=im.onerror=ok; im.src=s.sig;}); const h=220, w=Math.min(700,im.width*h/im.height); x.drawImage(im,330,y,w,h); }
  x.strokeStyle='#555'; x.lineWidth=2; x.beginPath(); x.moveTo(330,y+150); x.lineTo(1100,y+150); x.stroke();
  wrap(cp.date,y+300,false);
- x.font='500 24px "Noto Sans TC"'; x.fillStyle='#888'; x.fillText(`寒假友誼賽 報名編號 ${pad3(r.no)}・${r.cls} 班 ${r.seat} 號 ${r.name}`,120,H-110);
+ x.font='500 24px "Noto Sans TC"'; x.fillStyle='#888'; x.fillText(`壢中杯 報名編號 ${pad3(r.no)}・${r.cls} 班 ${r.seat} 號 ${r.name}`,120,H-110);
  return c.toDataURL('image/png');
 }
 function download(url,name){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
@@ -469,7 +469,7 @@ function exportCSV(){
  const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?'已繳':'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||'')]; });
  const cell=v=>{ v=String(v??''); return v.startsWith('="')?v:`"${v.replace(/"/g,'""')}"`; };
  const csv='\ufeff'+[H,...R].map(r=>r.map(cell).join(',')).join('\r\n');
- const d=new Date(); download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),`寒假友誼賽報名_${d.getMonth()+1}${pad2(d.getDate())}.csv`);
+ const d=new Date(); download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),`壢中杯報名_${d.getMonth()+1}${pad2(d.getDate())}.csv`);
  toast(`已匯出 ${L.length} 筆`);
 }
 

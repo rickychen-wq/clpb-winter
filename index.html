@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#04070F">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script>/* 從 LINE 點進來就自動改用 Safari／預設瀏覽器開 */try{if(/Line\/\d/.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search)){var u=new URL(location.href);u.searchParams.set('openExternalBrowser','1');location.replace(u.href)}}catch(e){}</script>
-<title>撞球社寒假友誼賽｜報名</title>
-<meta name="claude:search" content="撞球社寒假友誼賽報名頁。中大壢中學生填班級座號、保險資料並由家長線上簽同意書，外校朋友只填姓名和手機，完成後拿到報名編號並加入 LINE 群組。深藍底配流動青色光暈的玻璃介面。">
+<title>壢中杯 撞球交流賽｜報名</title>
+<meta name="claude:search" content="壢中杯撞球交流賽（撞球社主辦，1/29 準將撞球運動館）報名頁。中大壢中學生填班級座號、保險資料並由家長線上簽同意書，外校朋友只填姓名和手機，完成後拿到報名編號並加入 LINE 群組。深藍底配流動青色光暈的玻璃介面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -56,6 +56,12 @@ h1,h2,h3{margin:0;line-height:1.15}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font:700 12px Orbitron;letter-spacing:.3em;color:var(--cy);padding:8px 14px 8px 18px;border-radius:20px;background:rgba(63,199,255,.08);box-shadow:inset 0 0 0 1px rgba(63,199,255,.32)}
 .hero h1{margin-top:18px;font:900 clamp(44px,13vw,70px)/1.06 "Noto Sans TC";letter-spacing:.05em;background:linear-gradient(180deg,#fff 10%,#d6f2ff 55%,#5fd3ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(63,199,255,.38))}
 .hero h1 small{display:block;font-size:.42em;letter-spacing:.3em;margin-bottom:6px}
+.hero h1 small.sub{font-size:.4em;letter-spacing:.42em;margin:10px 0 0;padding-left:.42em}
+.venue{--r:22px;display:flex;align-items:center;gap:14px;padding:14px 16px;margin-bottom:12px}
+.venue svg{flex:none;width:26px;height:26px;stroke:var(--cy);fill:none;stroke-width:1.8;filter:drop-shadow(0 0 6px rgba(63,199,255,.6));position:relative}
+.venue div{display:grid;position:relative}
+.venue b{font:900 18px "Noto Sans TC"}
+.venue span{font:500 14px "Noto Sans TC";color:var(--mute)}
 .hero p{color:var(--mute);margin:12px 0 0;font:500 16px "Noto Sans TC"}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:28px 0 12px}
 .fact{--r:22px;padding:14px 6px 12px;text-align:center}
@@ -230,7 +236,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 <div id="bg"><canvas id="aur"></canvas><div id="fac"></div></div>
 <div id="eT"></div><div id="eB"></div>
 <header id="top">
- <div class="cap brand"><i></i>寒假友誼賽</div>
+ <div class="cap brand"><i></i>壢中杯</div>
  <div class="sp"></div>
  <button class="cap tst" id="testcap" hidden>測試</button>
  <span class="cap clk" id="clock"></span>
@@ -254,7 +260,7 @@ h1,h2,h3{margin:0;line-height:1.15}
 const FBCFG = {apiKey:"AIzaSyA0800s7QG_gyATSQfJ9YkyKPzxQBMzmb8",authDomain:"clpb-winter.firebaseapp.com",projectId:"clpb-winter",storageBucket:"clpb-winter.firebasestorage.app",messagingSenderId:"1099258559744",appId:"1:1099258559744:web:54f5c220e02cc86a6987e5"};
 const DEMO = typeof firebase==='undefined' || !FBCFG; // 連不到 Firebase（例如 Claude 預覽）就用測試模式
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime(); // 1/5 23:59:59 截止
-const GAME = {year:2027,date:'1/29', dow:'五', fee:300, org:'國立中央大學附屬中壢高級中學撞球社'};
+const GAME = {year:2027,date:'1/29',time:'13:00 – 17:00',start:'13:00',venue:'準將撞球運動館',area:'中壢區',name:'壢中杯撞球交流賽', dow:'五', fee:300, org:'國立中央大學附屬中壢高級中學撞球社'};
 const LINE_URL = 'https://line.me/R/ti/g/bSujFSfssQ';
 const KEY='wc-demo-v1', KDONE='wc-done-v1', KDRAFT='wc-draft-v1';
 
@@ -376,6 +382,7 @@ const IC={
  friend:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.8-3.4 3-5.2 5.5-5.2s4.7 1.8 5.5 5.2"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M15.6 14.1c2.4.1 4.2 1.7 4.9 4.9"/>',
  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="3"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ pin:'<path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
  warn:'<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.2v.3"/>',
  line:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 3.2c-5.2 0-9.4 3.4-9.4 7.6 0 3.8 3.3 6.9 7.8 7.5.3.1.7.2.8.5.1.2.1.6 0 .8l-.1.8c0 .2-.2.9.8.5s5.5-3.2 7.5-5.5c1.4-1.5 2-3 2-4.6 0-4.2-4.2-7.6-9.4-7.6zM8.3 13.2H6.4a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 1 0v3.2h1.4a.5.5 0 0 1 0 1zm1.9-.5a.5.5 0 0 1-1 0V9a.5.5 0 0 1 1 0zm4.5 0a.5.5 0 0 1-.9.3l-1.9-2.6v2.3a.5.5 0 0 1-1 0V9a.5.5 0 0 1 .9-.3l1.9 2.6V9a.5.5 0 0 1 1 0zm3-2.3a.5.5 0 0 1 0 1h-1.4v.8h1.4a.5.5 0 0 1 0 1h-1.9a.5.5 0 0 1-.5-.5V9a.5.5 0 0 1 .5-.5h1.9a.5.5 0 0 1 0 1h-1.4v.9z"/></svg>',
 };
@@ -392,7 +399,7 @@ function consent(){
  const d=new Date(F.sigAt||Date.now());
  return `<div class="paper glass frost">
   <h3>家長同意書</h3>
-  <p>本人 ${u(F.parent,'家長姓名')} 為 ${u(F.cls,'班級')} 班 ${u(F.seat,'座號')} 號學生 ${u(F.name,'學生姓名')} 之家長（監護人），同意其參加${esc(GAME.org)}舉辦之「寒假友誼賽」（${GAME.year} 年 ${esc(GAME.date)}）。</p>
+  <p>本人 ${u(F.parent,'家長姓名')} 為 ${u(F.cls,'班級')} 班 ${u(F.seat,'座號')} 號學生 ${u(F.name,'學生姓名')} 之家長（監護人），同意其參加${esc(GAME.org)}舉辦之「${GAME.name}」（${GAME.year} 年 ${esc(GAME.date)} ${GAME.time}，${GAME.venue}）。</p>
   <p>本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。</p>
   <p>簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p>
   <span class="tbd">※ 條文暫定，之後換成社上正式版本</span>
@@ -402,24 +409,25 @@ const V_={
  home(){
   const mine=ld(KDONE);
   if(mine) return `
-   <div class="hero"><div class="eyebrow">CLPB・WINTER CUP</div></div>
+   <div class="hero"><div class="eyebrow">CLPB・壢中杯</div></div>
    <div class="done-h" style="margin-top:20px"><h2>你已經報名了</h2><p>當天報到時說出你的編號</p></div>
    ${ticket(mine,false)}
-   <a class="btn line wide rz" href="${LINE_URL}" target="_blank" rel="noopener">${IC.line}加入友誼賽 LINE 群組</a>
+   <a class="btn line wide rz" href="${LINE_URL}" target="_blank" rel="noopener">${IC.line}加入壢中杯 LINE 群組</a>
    <button class="lnk rz" data-act="another">幫其他人報名</button>`;
   return `
    <div class="hero">
-    <div class="eyebrow">CLPB・WINTER CUP</div>
-    <h1><small>撞球社</small>寒假友誼賽</h1>
-    <p>壢中生、外校朋友都歡迎</p>
+    <div class="eyebrow">CLPB・撞球社主辦</div>
+    <h1>壢中杯<small class="sub">撞球交流賽</small></h1>
+    <p>以球會友，一戰高下！壢中生、外校朋友都歡迎</p>
    </div>
    <div class="facts">
     <div class="fact glass frost cy"><b>${esc(GAME.date)}<em>（${GAME.dow}）</em></b><span>比賽日</span></div>
-    <div class="fact glass frost"><b>1/5</b><span>報名截止</span></div>
+    <div class="fact glass frost"><b>13–17</b><span>比賽時間</span></div>
     <div class="fact glass frost gold"><b>${GAME.fee}<em>元</em></b><span>當天現場繳</span></div>
    </div>
+   <div class="venue glass frost">${svg(IC.pin)}<div><b>${GAME.venue}</b><span>${GAME.area}・${GAME.time}</span></div></div>
    ${isClosed()?`<div class="closed glass frost"><h2>報名已截止</h2><p>有問題請找撞球社幹部</p></div>`:`
-   <div class="cd glass frost"><div class="k">報名倒數</div><div class="t" id="cdt"></div></div>
+   <div class="cd glass frost"><div class="k">報名倒數・1/5 23:59 截止</div><div class="t" id="cdt"></div></div>
    <button class="btn pri wide" data-act="start">開始報名</button>
    <div class="rules glass frost">
     <h3>報名須知</h3>
@@ -427,7 +435,7 @@ const V_={
      <li>中大壢中學生要填<b>保險資料</b>，並請<b>家長線上簽名</b></li>
      <li>報名完成會拿到<b>報名編號</b>，請截圖存起來</li>
      <li>比賽當天報到時說出編號、繳 <b>${GAME.fee} 元</b>，就能拿到登入 PIN</li>
-     <li>記得加入友誼賽 <b>LINE 群組</b>，賽程和通知都在裡面</li>
+     <li>記得加入壢中杯 <b>LINE 群組</b>，賽程和通知都在裡面</li>
     </ul>
    </div>`}`;
  },
@@ -486,12 +494,12 @@ const V_={
   const mine=ld(KDONE);
   return `<div class="done-h"><div class="ok">${svg(IC.check)}</div><h2>報名成功！</h2><p>請截圖存下這張報名券</p></div>
   ${ticket(mine,true)}
-  <a class="btn line wide glow" id="joinline" href="${LINE_URL}" target="_blank" rel="noopener" style="margin-bottom:14px">${IC.line}加入友誼賽 LINE 群組</a>
+  <a class="btn line wide glow" id="joinline" href="${LINE_URL}" target="_blank" rel="noopener" style="margin-bottom:14px">${IC.line}加入壢中杯 LINE 群組</a>
   <div class="next glass frost">
    <h3>接下來</h3>
    <ol>
-    <li id="nx1"><i>1</i><div><b>加入友誼賽 LINE 群組</b><br><span>賽程和比賽通知都會在群組公布</span></div></li>
-    <li><i>2</i><div><b>${esc(GAME.date)}（${GAME.dow}）當天報到</b><br><span>跟門口幹部說你的報名編號</span></div></li>
+    <li id="nx1"><i>1</i><div><b>加入壢中杯 LINE 群組</b><br><span>賽程和比賽通知都會在群組公布</span></div></li>
+    <li><i>2</i><div><b>${esc(GAME.date)}（${GAME.dow}）${GAME.start} 前到${GAME.venue}報到</b><br><span>跟門口幹部說你的報名編號</span></div></li>
     <li><i>3</i><div><b>繳 ${GAME.fee} 元，拿登入 PIN</b><br><span>之後用 PIN 登入賽程系統看自己的比賽</span></div></li>
    </ol>
   </div>
@@ -505,7 +513,7 @@ function ticket(m,anim){
   <div class="nm">${esc(m.name)}</div>
   <div class="tp">${m.type==='s'?`中大壢中・${esc(m.cls)} 班 ${esc(m.seat)} 號`:'外校朋友'}</div>
   <div class="cut"></div>
-  <div class="foot"><div><b class="o">${esc(GAME.date)}</b><span>比賽日</span></div><div><b class="o">${GAME.fee}</b><span>當天繳費（元）</span></div></div>
+  <div class="foot"><div><b class="o">${esc(GAME.date)}</b><span>比賽日</span></div><div><b class="o">${GAME.start}</b><span>開始</span></div><div><b class="o">${GAME.fee}</b><span>當天繳費（元）</span></div></div>
  </div>`;
 }
 
