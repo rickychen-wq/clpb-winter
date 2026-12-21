@@ -10,17 +10,24 @@ service cloud.firestore {
     function counter() { return /databases/$(database)/documents/meta/counter; }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
 
-    // 報名編號計數器：每次只能 +1
+    // 報名編號計數器：n = 目前發到的最大號，free = 可以補發的空號（由小到大）
+    // 有空號就一定先發最小的空號；空號用完才 n+1
+    function freeOf(c) { return c.get('free', []); }
+    function allocOk(c, a, no) {
+      return no is int && (
+        (freeOf(c).size() > 0 && no == freeOf(c)[0] && a.n == c.n
+          && freeOf(a).size() == freeOf(c).size() - 1 && freeOf(a) == freeOf(c).removeAll([no]))
+        || (freeOf(c).size() == 0 && no == c.n + 1 && a.n == no && freeOf(a).size() == 0));
+    }
     match /meta/counter {
       allow read: if true;
-      // 一般人只能在「同時新增一筆報名」時讓編號 +1（k = 那筆報名的 key）
+      // 一般人只能在「同時新增一筆報名」時取號（k = 那筆報名的 key）
       allow update: if isAdmin() || (open()
-        && request.resource.data.keys().hasOnly(['n', 'k'])
-        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.keys().hasOnly(['n', 'k', 'free'])
         && request.resource.data.k is string
         && !exists(/databases/$(database)/documents/regs/$(request.resource.data.k))
         && existsAfter(/databases/$(database)/documents/regs/$(request.resource.data.k))
-        && getAfter(/databases/$(database)/documents/regs/$(request.resource.data.k)).data.no == request.resource.data.n);
+        && allocOk(resource.data, request.resource.data, getAfter(/databases/$(database)/documents/regs/$(request.resource.data.k)).data.no));
       allow create, delete: if isAdmin();
     }
 
@@ -29,9 +36,8 @@ service cloud.firestore {
         && d.keys().hasAll(['no', 'type', 'name', 'at', 'paid'])
         && d.paid == false
         && d.no is int
-        && d.no == get(counter()).data.n + 1
-        && getAfter(counter()).data.n == d.no
         && getAfter(counter()).data.k == key
+        && allocOk(get(counter()).data, getAfter(counter()).data, d.no)
         && str(d.name, 2, 20)
         && d.at is number
         && ((d.type == 's' && str(d.cls, 3, 4) && str(d.seat, 1, 2) && key == 's' + d.cls + '-' + d.seat
@@ -55,7 +61,8 @@ service cloud.firestore {
     match /secret/{key} {
       allow read, update, delete: if isAdmin();
       allow create: if open()
-        && request.resource.data.keys().hasOnly(['email', 'idno', 'birth', 'parent', 'sig', 'sigAt'])
+        && request.resource.data.keys().hasOnly(['email', 'idno', 'birth', 'parent', 'sig', 'sigAt', 'cv'])
+        && request.resource.data.get('cv', 1) is int
         && str(request.resource.data.email, 3, 100)
         && str(request.resource.data.idno, 10, 10)
         && str(request.resource.data.birth, 6, 10)

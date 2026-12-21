@@ -143,7 +143,9 @@ h1,h2,h3{margin:0;line-height:1.15}
 .paper h3{text-align:center;font:900 21px "Noto Sans TC";letter-spacing:.3em;margin-bottom:12px;position:relative}
 .paper p{margin:0 0 10px;position:relative}
 .paper u{text-decoration:none;color:var(--cy);font-weight:700;padding:0 3px;border-bottom:1.5px solid rgba(63,199,255,.6)}
-.paper .tbd{display:block;margin-top:6px;font:500 12px "Noto Sans TC";color:var(--gold);opacity:.75}
+.paper .nt{margin-bottom:2px}
+.paper ol{margin:0 0 10px;padding-left:1.5em;position:relative}
+.paper li{margin-bottom:4px;line-height:1.8}
 .sigwrap{--r:28px;padding:16px 16px 14px;margin-bottom:14px}
 .sigwrap .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;position:relative}
 .sigwrap .top b{font:700 15px "Noto Sans TC"}
@@ -253,14 +255,22 @@ h1,h2,h3{margin:0;line-height:1.15}
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
 /* ================= 設定（之後改內容只動這裡） ================= */
-const FBCFG = {apiKey:"AIzaSyA0800s7QG_gyATSQfJ9YkyKPzxQBMzmb8",authDomain:"clpb-winter.firebaseapp.com",projectId:"clpb-winter",storageBucket:"clpb-winter.firebasestorage.app",messagingSenderId:"1099258559744",appId:"1:1099258559744:web:54f5c220e02cc86a6987e5"};
-const DEMO = typeof firebase==='undefined' || !FBCFG; // 連不到 Firebase（例如 Claude 預覽）就用測試模式
+const FBCFG = window.FBCFG || null; // 設定在 firebase-config.js
+const DEMO = typeof firebase==='undefined' || (!FBCFG && !/github\.io$/.test(location.hostname)); // 連不到 Firebase（例如 Claude 預覽）就用測試模式
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime(); // 1/5 23:59:59 截止
 const GAME = {year:2027,date:'1/29',time:'13:00 – 17:00',start:'13:00',venue:'準將撞球運動館',area:'中壢區',name:'壢中盃撞球交流賽', dow:'五', fee:300, org:'國立中央大學附屬中壢高級中學撞球社'};
+// 同意書注意事項（第 2 版，2026/12/21 起）。後台列印用同一份文字
+const CONSENT_ITEMS = [
+ '比賽當天請遵守球館規定，聽從工作人員安排。故意弄壞球桿、球檯等器材的話，要照價賠償。',
+ '來回交通請自行安排。',
+ '身體不舒服請馬上告訴工作人員。如果有緊急狀況，我們會先送醫，再通知家長。',
+ '這裡填的資料只用來辦這次比賽的保險，比賽結束後 30 天內刪除。',
+];
 const LINE_URL = 'https://line.me/R/ti/g/bSujFSfssQ';
 const KEY='wc-demo-v1', KDONE='wc-done-v1', KDRAFT='wc-draft-v1';
 
@@ -305,7 +315,7 @@ const maskId=v=>v?v.slice(0,3)+'••••'+v.slice(-3):'';
 function payload(f,no){
  const base={no,type:f.type,name:f.name.trim(),at:Date.now(),paid:false};
  if(f.type==='s') Object.assign(base,{cls:f.cls,seat:String(+f.seat)}); else base.phone=f.phone;
- const sec=f.type==='s'?{email:f.email.trim(),idno:f.idno.toUpperCase(),birth:birth(),parent:f.parent.trim(),sig:f.sig,sigAt:f.sigAt||Date.now()}:null;
+ const sec=f.type==='s'?{email:f.email.trim(),idno:f.idno.toUpperCase(),birth:birth(),parent:f.parent.trim(),sig:f.sig,sigAt:f.sigAt||Date.now(),cv:2}:null;
  return [base,sec];
 }
 let submit;
@@ -314,7 +324,9 @@ if(DEMO){
   if(isClosed()) return no(new Error('closed'));
   const d=ld(KEY)||{n:0,regs:{},secret:{}}, k=keyOf(f);
   if(d.regs[k]) return no(new Error('dup'));
-  const n=d.n+1, [b,s]=payload(f,n); d.n=n; d.regs[k]=b; if(s) d.secret[k]=s; sv(KEY,d); ok(n);
+  const fr=d.free||[], n=fr.length?fr[0]:d.n+1, [b,s]=payload(f,n);
+  if(fr.length) d.free=fr.slice(1); else d.n=n;
+  d.regs[k]=b; if(s) d.secret[k]=s; sv(KEY,d); ok(n);
  },800));
 } else {
  firebase.initializeApp(FBCFG);
@@ -323,8 +335,10 @@ if(DEMO){
   if(isClosed()) return Promise.reject(new Error('closed'));
   const k=keyOf(f), cr=db.doc('meta/counter');
   return db.runTransaction(async tx=>{
-   const c=await tx.get(cr), n=((c.data()||{}).n||0)+1, [b,s]=payload(f,n);
-   tx.update(cr,{n,k}); tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
+   const cd=(await tx.get(cr)).data()||{}, fr=Array.isArray(cd.free)?cd.free:[];
+   const n=fr.length?fr[0]:(cd.n||0)+1, [b,s]=payload(f,n);
+   tx.update(cr,fr.length?{k,free:fr.slice(1)}:{n,k,free:[]});
+   tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
    return n;
   }).catch(e=>{ if(e.code==='permission-denied') throw new Error(isClosed()?'closed':'dup'); throw e; });
  };
@@ -399,10 +413,10 @@ function consent(){
  const d=new Date(F.sigAt||Date.now());
  return `<div class="paper glass frost">
   <h3>家長同意書</h3>
-  <p>本人 ${u(F.parent,'家長姓名')} 為 ${u(F.cls,'班級')} 班 ${u(F.seat,'座號')} 號學生 ${u(F.name,'學生姓名')} 之家長（監護人），同意其參加${esc(GAME.org)}舉辦之「${GAME.name}」（${GAME.year} 年 ${esc(GAME.date)} ${GAME.time}，${GAME.venue}）。</p>
-  <p>本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。</p>
+  <p>本人 ${u(F.parent,'家長姓名')} 是 ${u(F.cls,'班級')} 班 ${u(F.seat,'座號')} 號 ${u(F.name,'學生姓名')} 的家長，同意孩子參加撞球社舉辦的「壢中盃撞球交流賽」（2027 年 1 月 29 日下午 1 點到 5 點，在準將撞球運動館）。</p>
+  <p class="nt">注意事項：</p>
+  <ol>${CONSENT_ITEMS.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
   <p>簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日</p>
-  <span class="tbd">※ 條文暫定，之後換成社上正式版本</span>
  </div>`;
 }
 const V_={
@@ -454,7 +468,7 @@ const V_={
   </div>`; },
  ins(){ return `${stepsBar()}
   <div class="hd2"><h2>保險資料</h2><p>比賽當天的保險要用</p></div>
-  <div class="note">${svg(IC.lock)}<div>這頁的資料只拿來辦比賽保險，只有後台看得到，不會公開。</div></div>
+  <div class="note">${svg(IC.lock)}<div>這些資料只拿來辦保險，只有負責的社團幹部看得到，比賽結束後 30 天內會刪掉。</div></div>
   <div class="card glass frost">
    ${fld('idno','學生身分證字號',{max:10,ph:'例：A123456789',cap:1})}
    <div class="fld" data-f="dob"><span class="lb">學生出生年月日（民國）<i>*</i></span>

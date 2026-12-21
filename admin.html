@@ -198,6 +198,9 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
  .page:last-child{page-break-after:auto}
  .page h1{text-align:center;font:900 26pt "Noto Sans TC";letter-spacing:.4em;margin:0 0 14mm}
  .page p{margin:0 0 6mm;text-indent:2em}
+ .page p.nt{margin:0 0 2mm;text-indent:0}
+ .page ol{margin:0 0 6mm;padding-left:2em;font-size:14pt;line-height:1.8}
+ .page li{margin-bottom:2mm}
  .page .sg{display:flex;align-items:flex-end;gap:6mm;margin-top:16mm}
  .page .sg img{height:32mm;max-width:110mm;object-fit:contain;border-bottom:1px solid #444}
  .page .dt{margin-top:10mm;text-indent:0}
@@ -225,13 +228,14 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
 /* ================= 設定 ================= */
-const FBCFG = {apiKey:"AIzaSyA0800s7QG_gyATSQfJ9YkyKPzxQBMzmb8",authDomain:"clpb-winter.firebaseapp.com",projectId:"clpb-winter",storageBucket:"clpb-winter.firebasestorage.app",messagingSenderId:"1099258559744",appId:"1:1099258559744:web:54f5c220e02cc86a6987e5"};
-const DEMO = typeof firebase==='undefined' || !FBCFG;
+const FBCFG = window.FBCFG || null; // 設定在 firebase-config.js
+const DEMO = typeof firebase==='undefined' || (!FBCFG && !/github\.io$/.test(location.hostname));
 const ADMIN_EMAIL = 'admin@clpb-winter.app';
 const PLAYER_EMAIL = no=>`w${no}@clpb-winter.app`; // 賽程系統登入用帳號
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime();
@@ -263,6 +267,9 @@ const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 let REGS={}, SEC={}, LOG=[], CNT=0, authed=false, ready=false;
 // 操作紀錄：記下是哪種裝置做的，方便之後對照
 const DEV=(()=>{ const u=navigator.userAgent; const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'其他'; const b=/Line\//.test(u)?'LINE':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox/.test(u)?'Firefox':''; return (os+' '+b).trim(); })();
+// 刪除報名時要不要回收編號：沒收過款（沒開賽程登入帳號）的才回收
+const recyclable=r=>!!r&&Number.isInteger(r.no)&&r.no>0&&!r.pin;
+const withFree=(fr,no)=>[...new Set([...(fr||[]),no])].sort((a,b)=>a-b);
 const logEntry=(act,r)=>({act,no:r?r.no:null,name:r?r.name:'',at:Date.now(),dev:DEV});
 let store;
 if(DEMO){
@@ -275,8 +282,8 @@ if(DEMO){
   logout(){ localStorage.removeItem(KME); authed=false; return Promise.resolve(); },
   pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); addLog(d,logEntry('pay',r)); }); ok(pin); },500)); },
   unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); addLog(d,logEntry('unpay',d.regs[k])); }); return Promise.resolve(); },
-  del(k){ push(d=>{ addLog(d,logEntry('del',d.regs[k])); delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
-  resetNo(){ push(d=>{ d.n=0; addLog(d,logEntry('reset',null)); }); return Promise.resolve(); },
+  del(k){ push(d=>{ const r=d.regs[k]; addLog(d,logEntry('del',r)); if(recyclable(r)) d.free=withFree(d.free,r.no); delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
+  resetNo(){ push(d=>{ d.n=0; d.free=[]; addLog(d,logEntry('reset',null)); }); return Promise.resolve(); },
  };
  authed=!!ld(KME); if(authed){ pull(); ready=true; }
  addEventListener('storage',e=>{ if(e.key===KEY&&authed){ pull(); render(); } });
@@ -303,8 +310,16 @@ if(DEMO){
    return pin;
   },
   unpay(k){ const b=db.batch(); b.update(db.doc('regs/'+k),{paid:false,paidAt:null}); b.set(db.collection('log').doc(),logEntry('unpay',REGS[k])); return b.commit().catch(fail); },
-  del(k){ const b=db.batch(); b.set(db.collection('log').doc(),logEntry('del',REGS[k])); b.delete(db.doc('regs/'+k)); b.delete(db.doc('secret/'+k)); return b.commit().catch(fail); },
-  resetNo(){ const b=db.batch(); b.set(db.doc('meta/counter'),{n:0}); b.set(db.collection('log').doc(),logEntry('reset',null)); return b.commit().catch(fail); },
+  del(k){
+   const cr=db.doc('meta/counter'), rr=db.doc('regs/'+k);
+   return db.runTransaction(async tx=>{
+    const [cs,rs]=await Promise.all([tx.get(cr),tx.get(rr)]), r=rs.data();
+    if(!r) return;
+    if(recyclable(r)) tx.update(cr,{free:withFree((cs.data()||{}).free,r.no)});
+    tx.set(db.collection('log').doc(),logEntry('del',r)); tx.delete(rr); tx.delete(db.doc('secret/'+k));
+   }).catch(fail);
+  },
+  resetNo(){ const b=db.batch(); b.set(db.doc('meta/counter'),{n:0,free:[]}); b.set(db.collection('log').doc(),logEntry('reset',null)); return b.commit().catch(fail); },
  };
  auth.onAuthStateChanged(u=>{
   un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; ready=false;
@@ -439,17 +454,29 @@ function openSheet(k,keep=false){
 }
 
 /* ================= 同意書 ================= */
+// 同意書第 2 版的注意事項（要跟報名頁 index.html 的 CONSENT_ITEMS 一樣）
+const CONSENT_ITEMS = [
+ '比賽當天請遵守球館規定，聽從工作人員安排。故意弄壞球桿、球檯等器材的話，要照價賠償。',
+ '來回交通請自行安排。',
+ '身體不舒服請馬上告訴工作人員。如果有緊急狀況，我們會先送醫，再通知家長。',
+ '這裡填的資料只用來辦這次比賽的保險，比賽結束後 30 天內刪除。',
+];
+// 依家長簽的版本印：2026/12/21 前報名的是第 1 版（沒有 cv 欄位）
 function consentParts(r,s){
- const d=new Date(s.sigAt||r.at);
+ const d=new Date(s.sigAt||r.at), date=`簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`;
+ if(s.cv===2) return {
+  p1:`本人 ${s.parent||'＿＿＿＿'} 是 ${r.cls} 班 ${r.seat} 號 ${r.name} 的家長，同意孩子參加撞球社舉辦的「壢中盃撞球交流賽」（2027 年 1 月 29 日下午 1 點到 5 點，在準將撞球運動館）。`,
+  items:CONSENT_ITEMS, date,
+ };
  return {
   p1:`本人 ${s.parent||'＿＿＿＿'} 為 ${r.cls} 班 ${r.seat} 號學生 ${r.name} 之家長（監護人），同意其參加${GAME.org}舉辦之「${GAME.name}」（${GAME.year} 年 ${GAME.date} ${GAME.time}，${GAME.venue}）。`,
   p2:'本人已了解比賽相關規定，並同意學校以上述資料為其辦理比賽保險。',
-  date:`簽署日期：${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`,
+  date,
  };
 }
 function pageHTML(r,s){
  const c=consentParts(r,s);
- return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p><p>${esc(c.p2)}</p><div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>壢中盃 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
+ return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p>${c.items?`<p class="nt">注意事項：</p><ol>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p>${esc(c.p2)}</p>`}<div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>壢中盃 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
 }
 function printPages(items){
  if(!items.length){ toast('沒有可以列印的同意書','bad'); return; }
@@ -463,9 +490,12 @@ async function consentPNG(r,s){
  x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#111';
  x.font='900 64px "Noto Sans TC"'; x.textAlign='center'; x.fillText('家　長　同　意　書',W/2,230);
  x.textAlign='left'; x.font='500 38px "Noto Sans TC"';
- const wrap=(t,y,ind=true)=>{ let line=ind?'　　':'', L=[]; for(const ch of t){ if(x.measureText(line+ch).width>W-240&&!'，。、）」』：；！？'.includes(ch)){ L.push(line); line=''; } line+=ch; } L.push(line); L.forEach((l,i)=>x.fillText(l,120,y+i*76)); return y+L.length*76; };
- const cp=consentParts(r,s); let y=380;
- y=wrap(cp.p1,y)+30; y=wrap(cp.p2,y)+80;
+ const cp=consentParts(r,s), LH=cp.items?60:76; if(cp.items) x.font='500 32px "Noto Sans TC"';
+ const wrap=(t,y,ind=true,left=120,first='')=>{ const fw=first?x.measureText(first).width:0, X=i=>i?left+fw:left; let line=ind?'　　':first, L=[]; for(const ch of t){ if(X(L.length)+x.measureText(line+ch).width>W-120&&!'，。、）」』：；！？'.includes(ch)){ L.push(line); line=''; } line+=ch; } L.push(line); L.forEach((l,i)=>x.fillText(l,i?X(1):left,y+i*LH)); return y+L.length*LH; };
+ let y=380;
+ y=wrap(cp.p1,y)+30;
+ if(cp.items){ y=wrap('注意事項：',y,false)+6; cp.items.forEach((t,i)=>{ y=wrap(t,y,false,150,`${i+1}. `)+8; }); y+=50; }
+ else y=wrap(cp.p2,y)+80;
  x.fillText('家長簽名：',120,y+120);
  if(s.sig){ const im=new Image(); await new Promise(ok=>{im.onload=im.onerror=ok; im.src=s.sig;}); const h=220, w=Math.min(700,im.width*h/im.height); x.drawImage(im,330,y,w,h); }
  x.strokeStyle='#555'; x.lineWidth=2; x.beginPath(); x.moveTo(330,y+150); x.lineTo(1100,y+150); x.stroke();
