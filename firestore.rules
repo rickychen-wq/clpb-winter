@@ -14,7 +14,7 @@ service cloud.firestore {
     // 有空號就一定先發最小的空號；空號用完才 n+1
     function freeOf(c) { return c.get('free', []); }
     function allocOk(c, a, no) {
-      return no is int && (
+      return no is int && no <= 61 && ( // 61 = 報名人數上限（index.html 的 CAP 要一起改）
         (freeOf(c).size() > 0 && no == freeOf(c)[0] && a.n == c.n
           && freeOf(a).size() == freeOf(c).size() - 1 && freeOf(a) == freeOf(c).removeAll([no]))
         || (freeOf(c).size() == 0 && no == c.n + 1 && a.n == no && freeOf(a).size() == 0));

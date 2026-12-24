@@ -271,6 +271,7 @@ const CONSENT_ITEMS = [
  '身體不舒服請馬上告訴工作人員。如果有緊急狀況，我們會先送醫，再通知家長。',
  '這裡填的資料只用來辦這次比賽的保險，比賽結束後 30 天內刪除。',
 ];
+const CAP = 61; // 報名人數上限（firestore.rules 的 no <= 61 要一起改）
 const LINE_URL = 'https://line.me/R/ti/g/bSujFSfssQ';
 const KEY='wc-demo-v1', KDONE='wc-done-v1', KDRAFT='wc-draft-v1';
 
@@ -282,7 +283,8 @@ const sv=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch(e){}};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad2=n=>String(n).padStart(2,'0');
 const pad3=n=>String(n).padStart(3,'0');
-let closeOverride=false;
+let closeOverride=false, isFull=false;
+const fullOf=c=>!!c&&!(c.free||[]).length&&(c.n||0)>=CAP;
 const isClosed=()=>closeOverride||Date.now()>=CLOSE_AT;
 
 /* ================= 資料驗證 ================= */
@@ -324,6 +326,7 @@ if(DEMO){
   if(isClosed()) return no(new Error('closed'));
   const d=ld(KEY)||{n:0,regs:{},secret:{}}, k=keyOf(f);
   if(d.regs[k]) return no(new Error('dup'));
+  if(fullOf(d)) return no(new Error('full'));
   const fr=d.free||[], n=fr.length?fr[0]:d.n+1, [b,s]=payload(f,n);
   if(fr.length) d.free=fr.slice(1); else d.n=n;
   d.regs[k]=b; if(s) d.secret[k]=s; sv(KEY,d); ok(n);
@@ -331,11 +334,13 @@ if(DEMO){
 } else {
  firebase.initializeApp(FBCFG);
  const db=firebase.firestore();
+ db.doc('meta/counter').onSnapshot(d=>{ const v=fullOf(d.data()); if(v!==isFull){ isFull=v; if(step==='home') render(false); tick(); } },()=>{});
  submit=f=>{
   if(isClosed()) return Promise.reject(new Error('closed'));
   const k=keyOf(f), cr=db.doc('meta/counter');
   return db.runTransaction(async tx=>{
    const cd=(await tx.get(cr)).data()||{}, fr=Array.isArray(cd.free)?cd.free:[];
+   if(fullOf(cd)) throw new Error('full');
    const n=fr.length?fr[0]:(cd.n||0)+1, [b,s]=payload(f,n);
    tx.update(cr,fr.length?{k,free:fr.slice(1)}:{n,k,free:[]});
    tx.set(db.doc('regs/'+k),b); if(s) tx.set(db.doc('secret/'+k),s);
@@ -440,7 +445,7 @@ const V_={
     <div class="fact glass frost gold"><b>${GAME.fee}<em>元</em></b><span>當天現場繳</span></div>
    </div>
    <div class="venue glass frost">${svg(IC.pin)}<div><b>${GAME.venue}</b><span>${GAME.area}・${GAME.time}</span></div></div>
-   ${isClosed()?`<div class="closed glass frost"><h2>報名已截止</h2><p>有問題請找撞球社幹部</p></div>`:`
+   ${isClosed()||isFull?`<div class="closed glass frost"><h2>${isClosed()?'報名已截止':'報名已額滿'}</h2><p>有問題請找撞球社幹部</p></div>`:`
    <div class="cd glass frost"><div class="k">報名倒數・1/5 23:59 截止</div><div class="t" id="cdt"></div></div>
    <button class="btn pri wide" data-act="start">開始報名</button>
    <div class="rules glass frost">
@@ -591,7 +596,7 @@ async function send(){
   submitting=false; go('done');
  }catch(e){
   submitting=false;
-  lastErr=e.message==='dup'?(F.type==='s'?`${esc(F.cls)} 班 ${+F.seat} 號已經報名過了。如果不是你報的，請找撞球社幹部。`:'這支手機已經報名過了。如果不是你報的，請找撞球社幹部。'):e.message==='closed'?'報名已經截止了，有問題請找撞球社幹部。':'網路好像有問題，資料還在，再按一次「確認送出」。';
+  lastErr=e.message==='full'?`${CAP} 個名額已經報滿了，有問題請找撞球社幹部。`:e.message==='dup'?(F.type==='s'?`${esc(F.cls)} 班 ${+F.seat} 號已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。`:'這支手機已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。'):e.message==='closed'?'報名已經截止了，有問題請找撞球社幹部。':'網路好像有問題，資料還在，再按一次「確認送出」。';
   render(false); toast(e.message==='dup'?'已經報名過了':'送出失敗','bad');
  }
 }
@@ -651,7 +656,7 @@ function burst(){
 function tick(){
  const ms=Math.max(0,CLOSE_AT-Date.now()), d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60;
  const t=$('#cdt'); if(t) t.innerHTML=[[d,'天'],[h,'時'],[m,'分'],[s,'秒']].map(([v,l])=>`<div><b>${pad2(v)}</b><span>${l}</span></div>`).join('');
- $('#clock').innerHTML=isClosed()?'<small>報名已截止</small>':`<small>截止</small> ${d}天 ${pad2(h)}:${pad2(m)}`;
+ $('#clock').innerHTML=isClosed()?'<small>報名已截止</small>':isFull?'<small>報名已額滿</small>':`<small>截止</small> ${d}天 ${pad2(h)}:${pad2(m)}`;
  if(isClosed()&&step==='home'&&t) render(false);
 }
 setInterval(tick,1000);
