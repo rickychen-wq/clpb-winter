@@ -11,7 +11,7 @@
 <meta name="claude:search" content="壢中盃撞球交流賽的報名後台。用密碼登入後看所有報名者，搜尋編號或姓名，當天收 300 元報名費時按已收款並產生登入 PIN，查看保險資料和家長簽名，下載同意書、匯出 Excel。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#04070F;--cy:#3FC7FF;--gold:#FFD37A;--red:#FF4D6A;--ink:#EEF5FF;--mute:#93A9C6;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sp:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -194,17 +194,22 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
  html,body{height:auto;overflow:visible;background:#fff}
  body>*:not(#print){display:none!important}
  #print{display:block}
- .page{width:210mm;height:296mm;padding:26mm 22mm;page-break-after:always;color:#111;font:16pt/2 "Noto Sans TC",serif;position:relative}
- .page:last-child{page-break-after:auto}
- .page h1{text-align:center;font:900 26pt "Noto Sans TC";letter-spacing:.4em;margin:0 0 14mm}
- .page p{margin:0 0 6mm;text-indent:2em}
- .page p.nt{margin:0 0 2mm;text-indent:0}
- .page ol{margin:0 0 6mm;padding-left:2em;font-size:14pt;line-height:1.8}
- .page li{margin-bottom:2mm}
- .page .sg{display:flex;align-items:flex-end;gap:6mm;margin-top:16mm}
- .page .sg img{height:32mm;max-width:110mm;object-fit:contain;border-bottom:1px solid #444}
- .page .dt{margin-top:10mm;text-indent:0}
- .page .ft{position:absolute;left:22mm;right:22mm;bottom:18mm;font:10pt "Noto Sans TC";color:#777;display:flex;justify-content:space-between}
+ .page{width:210mm;height:296mm;padding:17mm 22mm 0;box-sizing:border-box;overflow:hidden;page-break-after:always;break-after:page;color:#000;font:13.5pt/1.65 "DFKai-SB","標楷體","BiauKaiTC","BiauKai","LXGW WenKai TC","Noto Serif TC",serif;position:relative}
+ .page:last-child{page-break-after:auto;break-after:auto}
+ .page .org{text-align:center;font-size:15pt;line-height:1.4;margin:0}
+ .page h1{text-align:center;font:inherit;font-weight:700;font-size:26pt;line-height:1.4;letter-spacing:.35em;margin:2mm 0 0;padding-left:.35em}
+ .page .no{text-align:right;font-size:12pt;margin:3mm 0 1.5mm;line-height:1.4}
+ .page table{width:100%;border-collapse:collapse;font-size:13pt;line-height:1.5;border:1.6pt solid #000}
+ .page th,.page td{border:.7pt solid #000;padding:2.2mm 3mm;text-align:left;font-weight:400;vertical-align:middle}
+ .page th{width:26mm;text-align:center;background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact;white-space:nowrap}
+ .page .tx{margin:6mm 0 3mm;text-indent:2em;text-align:justify}
+ .page .nt{margin:0 0 1mm;font-weight:700}
+ .page ol{margin:0;padding-left:1.6em}
+ .page li{margin-bottom:1.2mm;text-align:justify}
+ .page .sign{position:absolute;left:22mm;right:22mm;bottom:23mm}
+ .page .sign td.sg{height:32mm;padding:1mm 3mm}
+ .page .sign img{display:block;height:29mm;max-width:118mm;object-fit:contain;object-position:left center}
+ .page .ft{position:absolute;left:22mm;right:22mm;bottom:12mm;font-size:10pt;line-height:1.4;color:#444;text-align:center}
 }
 </style>
 </head>
@@ -240,6 +245,7 @@ const ADMIN_EMAIL = 'admin@clpb-winter.app';
 const PLAYER_EMAIL = no=>`w${no}@clpb-winter.app`; // 賽程系統登入用帳號
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime();
 const GAME = {year:2027,date:'1/29',time:'13:00 – 17:00',venue:'準將撞球運動館',name:'壢中盃撞球交流賽',fee:300,org:'國立中央大學附屬中壢高級中學撞球社'};
+const SIGN_ONLY=[63]; // 只交家長同意書、不列入參賽人數的報名編號
 const KEY='wc-demo-v1', KME='wc-admin-demo';
 
 /* ================= 小工具 ================= */
@@ -360,8 +366,9 @@ function pump(){
 /* ================= 畫面 ================= */
 let q='', filt='all', lastV=null, showId={}, resetArm=false;
 const list=()=>Object.entries(REGS).map(([k,r])=>({k,...r})).sort((a,b)=>a.no-b.no);
+const signOnly=r=>SIGN_ONLY.includes(r.no);
 const sub=r=>r.type==='s'?`${esc(r.cls)} 班 ${esc(r.seat)} 號`:`外校・${esc(r.phone||'')}`;
-const F_={all:['全部',()=>true],unpaid:['未繳',r=>!r.paid],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
+const F_={all:['全部',()=>true],unpaid:['未繳',r=>!r.paid&&!signOnly(r)],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
 function match(r){
  if(!q) return true; const s=q.trim();
  if(/^\d+$/.test(s)) return String(r.no)===String(+s)||pad3(r.no).startsWith(s)||(r.cls||'').startsWith(s)||(s.length>=4&&(r.phone||'').includes(s));
@@ -386,27 +393,28 @@ function loginV(){
 }
 function mainV(){
  if(!ready) return `<div class="empty" style="margin-top:40px"><i class="spin" style="display:inline-block;vertical-align:middle;margin-right:10px"></i>讀取資料中…</div>`;
- const L=list(), n=L.length, ns=L.filter(r=>r.type==='s').length, np=L.filter(r=>r.paid).length;
+ const L=list(), P=L.filter(r=>!signOnly(r)), nx=L.length-P.length, n=P.length, ns=P.filter(r=>r.type==='s').length, np=P.filter(r=>r.paid).length;
+ const CS=L.filter(r=>r.type==='s'), miss=CS.filter(r=>!(SEC[r.k]||{}).sig).length;
  const shown=L.filter(F_[filt][1]).filter(match);
  const left=CLOSE_AT-Date.now(), open=left>0;
  const exact=q&&/^\d+$/.test(q.trim())?L.find(r=>r.no===+q.trim()):null;
  return `
  <div class="bar"><h2>報名後台</h2><span class="chip ${open?'cy':'red'}">${open?`報名中・剩 ${Math.ceil(left/864e5)} 天`:'報名已截止'}</span></div>
  <div class="stats">
-  <div class="stat glass frost cy"><div class="o">${n}<small>人</small></div><span>總報名</span></div>
+  <div class="stat glass frost cy"><div class="o">${n}<small>人</small></div><span>參賽${nx?`・另 ${nx} 位只簽名`:'人數'}</span></div>
   <div class="stat glass frost"><div class="o">${ns}<small>／${n-ns}</small></div><span>壢中生／外校</span></div>
   <div class="stat glass frost gold"><div class="o">${np}<small>／${n}</small></div><span>已繳費</span><div class="pb"><i style="width:${n?np/n*100:0}%"></i></div></div>
   <div class="stat glass frost"><div class="o">${(np*GAME.fee).toLocaleString()}<small>元</small></div><span>已收金額</span></div>
  </div>
  <div class="find"><div class="in"><svg class="ico" viewBox="0 0 24 24">${IC.search}</svg><input id="q" type="text" inputmode="search" placeholder="輸入編號或姓名" value="${esc(q)}" autocomplete="off" enterkeyhint="search">${q?'<button class="clr" data-act="clr" aria-label="清除">×</button>':''}</div></div>
  <div class="chips">${Object.entries(F_).map(([k,[t,f]])=>`<button class="${filt===k?'on':''}" data-filt="${k}">${t}<em>${L.filter(f).length}</em></button>`).join('')}</div>
- <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${sub(r)}</small></span><span class="chip ${r.paid?'gold':''}">${r.paid?'已繳':'未繳'}</span></button>`).join(''):`<div class="empty">${n?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
+ <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${sub(r)}</small></span><span class="chip ${r.paid?'gold':signOnly(r)?'cy':''}">${r.paid?'已繳':signOnly(r)?'只簽名':'未繳'}</span></button>`).join(''):`<div class="empty">${L.length?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
  <h3 class="sec">工具</h3>
  <div class="tools">
   <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
-  <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>一人一頁，可另存成 PDF</span></button>
+  <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>共 ${CS.length} 份，一人一頁${miss?`，其中 ${miss} 份沒有簽名`:'，可另存成 PDF'}</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
-  ${!n&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
+  ${!L.length&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
  </div>
  <h3 class="sec">操作紀錄</h3>
  <div class="logs glass frost">${LOG.length?LOG.map(e=>{ const [t,c]=LA[e.act]||[e.act,'']; return `<div class="lg"><span class="tm">${tm(e.at)}</span><span class="chip ${c}">${t}</span><b>${e.no?pad3(e.no)+' ':''}${esc(e.name||'')}</b><small>${esc(e.dev||'')}</small></div>`; }).join(''):'<div class="lg none">還沒有任何操作</div>'}</div>`;
@@ -437,7 +445,7 @@ function openSheet(k,keep=false){
  else if(sheet.mode==='confirm') pay=`<div class="paybox"><p>確定已經收到 <b>${esc(r.name)}</b> 的 <b>${GAME.fee} 元</b>？按下去會產生他的登入 PIN。</p><div class="r2"><button class="btn" data-act="paycancel">取消</button><button class="btn gold" data-act="pay2" ${sheet.busy?'disabled':''}>${sheet.busy?'<i class="spin"></i>處理中':'確定收款'}</button></div></div>`;
  else pay=`<div class="paybox"><p>還沒繳費。收到錢後按下面的按鈕。</p><button class="btn gold wide" data-act="pay1">收到 ${GAME.fee} 元</button></div>`;
  const body=`<div class="grab"></div><button class="x" data-act="close" aria-label="關閉">×</button>
-  <div class="who ${r.paid?'paid':''}"><span class="no">${pad3(r.no)}</span><div><h3>${esc(r.name)}</h3><span class="chip ${r.type==='s'?'cy':''}">${r.type==='s'?'中大壢中學生':'外校朋友'}</span></div></div>
+  <div class="who ${r.paid?'paid':''}"><span class="no">${pad3(r.no)}</span><div><h3>${esc(r.name)}</h3><span class="chip ${r.type==='s'?'cy':''}">${r.type==='s'?'中大壢中學生':'外校朋友'}${signOnly(r)?'・只簽名，不列入參賽人數':''}</span></div></div>
   ${pay}
   <h4>基本資料</h4>
   ${kv(r.type==='s'?[['班級座號',sub(r)],['Email',esc(s.email||'—')],['報名時間',tm(r.at)]]:[['手機',`<a href="tel:${esc(r.phone)}" style="color:var(--cy)">${esc(r.phone)}</a>`],['報名時間',tm(r.at)]])}
@@ -474,15 +482,24 @@ function consentParts(r,s){
   date,
  };
 }
+// 正式版：只重排版面，家長簽的內容一字不改
 function pageHTML(r,s){
- const c=consentParts(r,s);
- return `<div class="page"><h1>家長同意書</h1><p>${esc(c.p1)}</p>${c.items?`<p class="nt">注意事項：</p><ol>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p>${esc(c.p2)}</p>`}<div class="sg"><span>家長簽名：</span>${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</div><p class="dt">${esc(c.date)}</p><div class="ft"><span>壢中盃 報名編號 ${pad3(r.no)}</span><span>${esc(r.cls)} 班 ${esc(r.seat)} 號 ${esc(r.name)}</span></div></div>`;
+ const c=consentParts(r,s), row=(a,b)=>`<th>${a}</th><td${a==='班級座號'?' style="white-space:nowrap"':''}>${esc(b)}</td>`;
+ return `<div class="page"><p class="org">${esc(GAME.org)}</p><h1>家長同意書</h1><p class="no">報名編號：${pad3(r.no)}</p>
+ <table><tr><th>活動名稱</th><td colspan="3">${esc(GAME.name)}</td></tr><tr><th>活動時間</th><td colspan="3">民國 ${GAME.year-1911} 年 1 月 29 日（星期五）${esc(GAME.time)}</td></tr><tr><th>活動地點</th><td colspan="3">${esc(GAME.venue)}</td></tr><tr>${row('學生姓名',r.name)}${row('班級座號',`${r.cls} 班 ${r.seat} 號`)}</tr></table>
+ <p class="tx">${esc(c.p1)}</p>${c.items?`<p class="nt">注意事項：</p><ol>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p class="tx" style="margin-top:0">${esc(c.p2)}</p>`}
+ <div class="sign"><table><tr>${row('家長姓名',s.parent||'')}</tr><tr><th>家長簽名</th><td class="sg">${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</td></tr><tr>${row('簽署日期',c.date.replace('簽署日期：','民國 '))}</tr></table></div>
+ <div class="ft">${s.sig?'家長簽名為線上報名時簽署，由報名系統列印':'由報名系統列印'}</div></div>`;
 }
-function printPages(items){
+async function printPages(items){
  if(!items.length){ toast('沒有可以列印的同意書','bad'); return; }
  $('#print').innerHTML=items.map(([r,s])=>pageHTML(r,s)).join('');
- const imgs=[...$('#print').querySelectorAll('img')];
- Promise.all(imgs.map(i=>i.complete?1:new Promise(ok=>{i.onload=i.onerror=ok;}))).then(()=>setTimeout(()=>window.print(),50));
+ const txt=$('#print').textContent;
+ try{ await Promise.race([Promise.all([document.fonts.load('400 20px "LXGW WenKai TC"',txt),document.fonts.load('700 20px "LXGW WenKai TC"','家長同意書注意事項：')]),new Promise(ok=>setTimeout(ok,4000))]); }catch(e){}
+ await Promise.all([...$('#print').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+ const old=document.title; document.title=items.length>1?`壢中盃家長同意書_共${items.length}份`:`壢中盃家長同意書_${pad3(items[0][0].no)}_${items[0][0].name}`;
+ addEventListener('afterprint',()=>{ document.title=old; },{once:true});
+ setTimeout(()=>window.print(),50);
 }
 async function consentPNG(r,s){
  try{ await document.fonts.load('700 40px "Noto Sans TC"'); }catch(e){}
@@ -508,9 +525,9 @@ function download(url,name){ const a=document.createElement('a'); a.href=url; a.
 /* ================= 匯出 Excel ================= */
 function exportCSV(){
  const L=list(); if(!L.length){ toast('還沒有資料可以匯出','bad'); return; }
- const H=['報名編號','身分','姓名','班級','座號','手機','Email','身分證字號','出生年月日','家長姓名','報名時間','繳費','繳費時間','登入PIN'];
+ const H=['報名編號','身分','姓名','班級','座號','手機','Email','身分證字號','出生年月日','家長姓名','報名時間','繳費','繳費時間','登入PIN','備註'];
  const keep0=v=>/^0\d+$/.test(String(v))?`="${v}"`:v; // 讓 Excel 不吃掉開頭的 0
- const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?'已繳':'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||'')]; });
+ const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?'已繳':'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||''),signOnly(r)?'只交家長同意書，不列入參賽人數':'']; });
  const cell=v=>{ v=String(v??''); return v.startsWith('="')?v:`"${v.replace(/"/g,'""')}"`; };
  const csv='\ufeff'+[H,...R].map(r=>r.map(cell).join(',')).join('\r\n');
  const d=new Date(); download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),`壢中盃報名_${d.getMonth()+1}${pad2(d.getDate())}.csv`);
