@@ -187,6 +187,16 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
 #dp p{margin:0 0 4px;font:500 14px "Noto Sans TC";color:var(--mute);position:relative}
 #dp .btn{min-height:44px;font-size:15px}
 
+/* 簽名總表 */
+.sgs{display:grid;gap:8px;margin-bottom:26px}
+.sg{--r:22px;border:0;width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:10px 12px;text-align:left;color:var(--ink)}
+.sg b{display:block;font:700 17px "Noto Sans TC"}
+.sg small{font:500 13px "Noto Sans TC";color:var(--mute)}
+.sg i{display:grid;place-items:center;height:54px;border-radius:14px;background:#f6f8fc;font-style:normal}
+.sg i img{width:100%;height:50px;object-fit:contain}
+.sg i.no{background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:var(--mute);font:500 13px "Noto Sans TC"}
+.sg.h{padding:0 12px;color:var(--mute);font:700 13px "Noto Sans TC";text-align:center}
+
 /* 列印同意書 */
 #print{display:none}
 @media print{
@@ -194,22 +204,8 @@ dl.kv dd.mono{font:700 17px Rajdhani;letter-spacing:.08em}
  html,body{height:auto;overflow:visible;background:#fff}
  body>*:not(#print){display:none!important}
  #print{display:block}
- .page{width:210mm;height:296mm;padding:17mm 22mm 0;box-sizing:border-box;overflow:hidden;page-break-after:always;break-after:page;color:#000;font:13.5pt/1.65 "DFKai-SB","標楷體","BiauKaiTC","BiauKai","LXGW WenKai TC","Noto Serif TC",serif;position:relative}
+ .page{display:block;width:210mm;height:296mm;page-break-after:always;break-after:page}
  .page:last-child{page-break-after:auto;break-after:auto}
- .page .org{text-align:center;font-size:15pt;line-height:1.4;margin:0}
- .page h1{text-align:center;font:inherit;font-weight:700;font-size:26pt;line-height:1.4;letter-spacing:.35em;margin:2mm 0 0;padding-left:.35em}
- .page .no{text-align:right;font-size:12pt;margin:3mm 0 1.5mm;line-height:1.4}
- .page table{width:100%;border-collapse:collapse;font-size:13pt;line-height:1.5;border:1.6pt solid #000}
- .page th,.page td{border:.7pt solid #000;padding:2.2mm 3mm;text-align:left;font-weight:400;vertical-align:middle}
- .page th{width:26mm;text-align:center;background:#f1f1f1;-webkit-print-color-adjust:exact;print-color-adjust:exact;white-space:nowrap}
- .page .tx{margin:6mm 0 3mm;text-indent:2em;text-align:justify}
- .page .nt{margin:0 0 1mm;font-weight:700}
- .page ol{margin:0;padding-left:1.6em}
- .page li{margin-bottom:1.2mm;text-align:justify}
- .page .sign{position:absolute;left:22mm;right:22mm;bottom:23mm}
- .page .sign td.sg{height:32mm;padding:1mm 3mm}
- .page .sign img{display:block;height:29mm;max-width:118mm;object-fit:contain;object-position:left center}
- .page .ft{position:absolute;left:22mm;right:22mm;bottom:12mm;font-size:10pt;line-height:1.4;color:#444;text-align:center}
 }
 </style>
 </head>
@@ -270,16 +266,20 @@ const IC={
 const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 
 /* ================= 資料層 ================= */
-let REGS={}, SEC={}, LOG=[], CNT=0, authed=false, ready=false;
+let REGS={}, SEC={}, STU={}, SGN=null, LOG=[], CNT=0, authed=false, ready=false;
 // 操作紀錄：記下是哪種裝置做的，方便之後對照
 const DEV=(()=>{ const u=navigator.userAgent; const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'其他'; const b=/Line\//.test(u)?'LINE':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox/.test(u)?'Firefox':''; return (os+' '+b).trim(); })();
 // 刪除報名時要不要回收編號：沒收過款（沒開賽程登入帳號）的才回收
 const recyclable=r=>!!r&&Number.isInteger(r.no)&&r.no>0&&!r.pin;
 const withFree=(fr,no)=>[...new Set([...(fr||[]),no])].sort((a,b)=>a-b);
 const logEntry=(act,r)=>({act,no:r?r.no:null,name:r?r.name:'',at:Date.now(),dev:DEV});
+// 學生簽名名單（sign.html 看得到的）：姓名遮中間，只放壢中生
+const mask=n=>{ const a=[...n]; return a.length<3?a[0]+'○':a[0]+'○'.repeat(Math.min(3,a.length-2))+a[a.length-1]; };
+const signerOf=(k,r)=>({no:r.no,cls:r.cls,seat:r.seat,name:mask(r.name),cv:(SEC[k]||{}).cv||1,done:!!STU[k]});
+const signerDiff=()=>{ const o=[]; for(const [k,r] of Object.entries(REGS)){ if(r.type!=='s') continue; const w=signerOf(k,r), h=SGN[k]; if(!h||Object.keys(w).some(x=>w[x]!==h[x])) o.push([k,w]); } for(const k in SGN) if(!REGS[k]) o.push([k,null]); return o; };
 let store;
 if(DEMO){
- const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; CNT=d.n||0; LOG=(d.log||[]).slice().sort((a,b)=>b.at-a.at).slice(0,50); };
+ const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; STU=d.stusig||{}; SGN=d.signers||{}; const df=signerDiff(); if(df.length){ d.signers=SGN; df.forEach(([k,w])=>{ if(w) SGN[k]=w; else delete SGN[k]; }); sv(KEY,d); } CNT=d.n||0; LOG=(d.log||[]).slice().sort((a,b)=>b.at-a.at).slice(0,50); };
  const addLog=(d,e)=>{ (d.log=d.log||[]).push(e); };
  const push=f=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; f(d); sv(KEY,d); pull(); render(); };
  store={
@@ -288,7 +288,8 @@ if(DEMO){
   logout(){ localStorage.removeItem(KME); authed=false; return Promise.resolve(); },
   pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); addLog(d,logEntry('pay',r)); }); ok(pin); },500)); },
   unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); addLog(d,logEntry('unpay',d.regs[k])); }); return Promise.resolve(); },
-  del(k){ push(d=>{ const r=d.regs[k]; addLog(d,logEntry('del',r)); if(recyclable(r)) d.free=withFree(d.free,r.no); delete d.regs[k]; delete d.secret[k]; }); return Promise.resolve(); },
+  del(k){ push(d=>{ const r=d.regs[k]; addLog(d,logEntry('del',r)); if(recyclable(r)) d.free=withFree(d.free,r.no); delete d.regs[k]; delete d.secret[k]; if(d.stusig) delete d.stusig[k]; }); return Promise.resolve(); },
+  resign(k){ push(d=>{ delete d.stusig[k]; }); return Promise.resolve(); },
   resetNo(){ push(d=>{ d.n=0; d.free=[]; addLog(d,logEntry('reset',null)); }); return Promise.resolve(); },
  };
  authed=!!ld(KME); if(authed){ pull(); ready=true; }
@@ -298,7 +299,12 @@ if(DEMO){
  const db=firebase.firestore(), auth=firebase.auth();
  let un=[], got=new Set();
  const fail=e=>{ console.error(e); toast(`連線失敗：${e.code||e.message||'請再試一次'}`,'bad'); };
- const watch=(col,set)=>db.collection(col).onSnapshot(sn=>{ const o={}; sn.forEach(d=>o[d.id]=d.data()); set(o); got.add(col); if(got.size>=2){ ready=true; render(); } },fail);
+ const watch=(col,set)=>db.collection(col).onSnapshot(sn=>{ const o={}; sn.forEach(d=>o[d.id]=d.data()); set(o); got.add(col); if(got.size>=2){ ready=true; syncS(); render(); } },fail);
+ // 名單跟報名資料對不上就自動更新；要等四份資料都讀到才動
+ let gs=0, sync=0;
+ const watchS=(col,set)=>db.collection(col).onSnapshot(sn=>{ if(sn.metadata.hasPendingWrites) return; const o={}; sn.forEach(d=>o[d.id]=d.data()); if(!set(o)) gs++; syncS(); if(ready) render(); },e=>{ console.error(e); toast('學生簽名讀不到','bad'); });
+ // 等 1.5 秒再比對，免得簽名和名單先後到的時候寫錯
+ function syncS(){ clearTimeout(sync); sync=setTimeout(()=>{ if(!authed||!ready||gs<2) return; const df=signerDiff(); if(!df.length) return; const b=db.batch(); df.forEach(([k,w])=>w?b.set(db.doc('signers/'+k),w):b.delete(db.doc('signers/'+k))); b.commit().catch(fail); },1500); }
  // 開帳號用的第二個 Firebase 連線，避免把後台自己登出
  let aux=null; const auxAuth=()=>(aux=aux||firebase.initializeApp(FBCFG,'aux')).auth();
  store={
@@ -322,15 +328,16 @@ if(DEMO){
     const [cs,rs]=await Promise.all([tx.get(cr),tx.get(rr)]), r=rs.data();
     if(!r) return;
     if(recyclable(r)) tx.update(cr,{free:withFree((cs.data()||{}).free,r.no)});
-    tx.set(db.collection('log').doc(),logEntry('del',r)); tx.delete(rr); tx.delete(db.doc('secret/'+k));
+    tx.set(db.collection('log').doc(),logEntry('del',r)); tx.delete(rr); tx.delete(db.doc('secret/'+k)); tx.delete(db.doc('stusig/'+k)); tx.delete(db.doc('signers/'+k));
    }).catch(fail);
   },
+  resign(k){ const b=db.batch(); b.delete(db.doc('stusig/'+k)); b.update(db.doc('signers/'+k),{done:false}); return b.commit().catch(fail); },
   resetNo(){ const b=db.batch(); b.set(db.doc('meta/counter'),{n:0,free:[]}); b.set(db.collection('log').doc(),logEntry('reset',null)); return b.commit().catch(fail); },
  };
  auth.onAuthStateChanged(u=>{
-  un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; ready=false;
+  un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; STU={}; SGN=null; gs=0; ready=false;
   authed=!!(u&&u.email===ADMIN_EMAIL);
-  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); un.push(db.collection('log').orderBy('at','desc').limit(50).onSnapshot(sn=>{ LOG=sn.docs.map(d=>d.data()); if(ready) render(); },fail)); }
+  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); let a1=0,a2=0; un.push(watchS('stusig',o=>{ STU=o; return a1++; })); un.push(watchS('signers',o=>{ SGN=o; return a2++; })); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); un.push(db.collection('log').orderBy('at','desc').limit(50).onSnapshot(sn=>{ LOG=sn.docs.map(d=>d.data()); if(ready) render(); },fail)); }
   render();
  });
 }
@@ -394,7 +401,8 @@ function loginV(){
 function mainV(){
  if(!ready) return `<div class="empty" style="margin-top:40px"><i class="spin" style="display:inline-block;vertical-align:middle;margin-right:10px"></i>讀取資料中…</div>`;
  const L=list(), P=L.filter(r=>!signOnly(r)), nx=L.length-P.length, n=P.length, ns=P.filter(r=>r.type==='s').length, np=P.filter(r=>r.paid).length;
- const CS=L.filter(r=>r.type==='s'), miss=CS.filter(r=>!(SEC[r.k]||{}).sig).length;
+ const CS=L.filter(r=>r.type==='s'), miss=CS.filter(r=>!(SEC[r.k]||{}).sig).length, un=CS.filter(r=>!STU[r.k]).length;
+ const pic=(s,t)=>s?`<i><img src="${esc(s)}" alt="${t}"></i>`:'<i class="no">未簽</i>';
  const shown=L.filter(F_[filt][1]).filter(match);
  const left=CLOSE_AT-Date.now(), open=left>0;
  const exact=q&&/^\d+$/.test(q.trim())?L.find(r=>r.no===+q.trim()):null;
@@ -409,10 +417,13 @@ function mainV(){
  <div class="find"><div class="in"><svg class="ico" viewBox="0 0 24 24">${IC.search}</svg><input id="q" type="text" inputmode="search" placeholder="輸入編號或姓名" value="${esc(q)}" autocomplete="off" enterkeyhint="search">${q?'<button class="clr" data-act="clr" aria-label="清除">×</button>':''}</div></div>
  <div class="chips">${Object.entries(F_).map(([k,[t,f]])=>`<button class="${filt===k?'on':''}" data-filt="${k}">${t}<em>${L.filter(f).length}</em></button>`).join('')}</div>
  <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${sub(r)}</small></span><span class="chip ${r.paid?'gold':signOnly(r)?'cy':''}">${r.paid?'已繳':signOnly(r)?'只簽名':'未繳'}</span></button>`).join(''):`<div class="empty">${L.length?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
+ <h3 class="sec">同意書簽名・學生已簽 ${CS.length-un}／${CS.length}</h3>
+  <div class="sgs"><div class="sg h"><span>學生</span><span>家長簽名</span><span>學生簽名</span></div>${CS.map(r=>`<button class="sg glass" data-open="${esc(r.k)}"><span><b>${esc(r.name)}</b><small>${pad3(r.no)}・${sub(r)}</small></span>${pic((SEC[r.k]||{}).sig,'家長簽名')}${pic((STU[r.k]||{}).sig,'學生簽名')}</button>`).join('')}</div>
  <h3 class="sec">工具</h3>
  <div class="tools">
   <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
-  <button class="tool glass frost" data-act="pdfall"><i class="ic">${svg(PDF.st?IC.print:IC.down)}</i><b>${PDF.blob?'儲存同意書 PDF':'下載同意書 PDF'}</b><span>${PDF.st||(PDF.blob?'做好了，按這裡儲存或分享':`共 ${CS.length} 頁 A4，可以拿去 7-11 印`)}</span></button>
+  <button class="tool glass frost" data-act="copysign"><i class="ic">${svg(IC.link)}</i><b>複製學生簽名連結</b><span>${un?`還有 ${un} 位沒簽`:'全部簽完了'}</span></button>
+  <button class="tool glass frost" data-act="pdfall"><i class="ic">${svg(PDF.st?IC.print:IC.down)}</i><b>${PDF.blob?'儲存同意書 PDF':'下載同意書 PDF'}</b><span>${PDF.st||(PDF.blob?'做好了，按這裡儲存或分享':`共 ${CS.length} 頁 A4${un?`，${un} 位學生還沒簽`:'，兩個簽名都有'}`)}</span></button>
   <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>共 ${CS.length} 份，一人一頁${miss?`，其中 ${miss} 份沒有簽名`:'，可另存成 PDF'}</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
   ${!L.length&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
@@ -455,7 +466,9 @@ function openSheet(k,keep=false){
   ${kv([['身分證字號',esc(showId[k]?s.idno:maskId(s.idno)),'mono'],['出生年月日',esc(s.birth?'民國 '+s.birth:'—')],['家長姓名',esc(s.parent||'—')]])}
   <h4>家長簽名</h4>
   ${s.sig?`<div class="sigcard"><img src="${esc(s.sig)}" alt="家長簽名"></div>`:'<div class="sigcard none">沒有簽名資料</div>'}
-  <div class="acts"><button class="btn" data-act="dlconsent">${svg(IC.down)}同意書圖片</button><button class="btn" data-act="printone">${svg(IC.print)}列印／PDF</button></div>`:''}
+  <h4>學生簽名${STU[k]?`<button data-act="resign">${sheet.mode==='resign'?'再按一次確定清除':'清除，請他重簽'}</button>`:''}</h4>
+  ${STU[k]?`<div class="sigcard"><img src="${esc(STU[k].sig)}" alt="學生簽名"></div>`:'<div class="sigcard none">學生還沒簽名</div>'}
+  <div class="acts" style="margin-top:12px"><button class="btn" data-act="dlconsent">${svg(IC.down)}同意書圖片</button><button class="btn" data-act="printone">${svg(IC.print)}列印／PDF</button></div>`:''}
   <div class="danger"><button class="btn red wide" data-act="${sheet.mode==='del'?'del2':'del1'}">${sheet.mode==='del'?'再按一次確定刪除（不能復原）':'刪除這筆報名'}</button></div>`;
  const ex=$('#sheetroot .sheet');
  if(ex){ const y=ex.scrollTop; ex.innerHTML=body; ex.scrollTop=y; }
@@ -483,29 +496,20 @@ function consentParts(r,s){
   date,
  };
 }
-// 正式版：只重排版面，家長簽的內容一字不改
-function pageHTML(r,s){
- const c=consentParts(r,s), row=(a,b)=>`<th>${a}</th><td${a==='班級座號'?' style="white-space:nowrap"':''}>${esc(b)}</td>`;
- return `<div class="page"><p class="org">${esc(GAME.org)}</p><h1>家長同意書</h1><p class="no">報名編號：${pad3(r.no)}</p>
- <table><tr><th>活動名稱</th><td colspan="3">${esc(GAME.name)}</td></tr><tr><th>活動時間</th><td colspan="3">民國 ${GAME.year-1911} 年 1 月 29 日（星期五）${esc(GAME.time)}</td></tr><tr><th>活動地點</th><td colspan="3">${esc(GAME.venue)}</td></tr><tr>${row('學生姓名',r.name)}${row('班級座號',`${r.cls} 班 ${r.seat} 號`)}</tr></table>
- <p class="tx">${esc(c.p1)}</p>${c.items?`<p class="nt">注意事項：</p><ol>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`:`<p class="tx" style="margin-top:0">${esc(c.p2)}</p>`}
- <div class="sign"><table><tr>${row('家長姓名',s.parent||'')}</tr><tr><th>家長簽名</th><td class="sg">${s.sig?`<img src="${esc(s.sig)}" alt="">`:''}</td></tr><tr>${row('簽署日期',c.date.replace('簽署日期：','民國 '))}</tr></table></div>
- <div class="ft">${s.sig?'家長簽名為線上報名時簽署，由報名系統列印':'由報名系統列印'}</div></div>`;
-}
 async function printPages(items){
  if(!items.length){ toast('沒有可以列印的同意書','bad'); return; }
- $('#print').innerHTML=items.map(([r,s])=>pageHTML(r,s)).join('');
- const txt=$('#print').textContent;
- try{ await Promise.race([Promise.all([document.fonts.load('400 20px "LXGW WenKai TC"',txt),document.fonts.load('700 20px "LXGW WenKai TC"','家長同意書注意事項：')]),new Promise(ok=>setTimeout(ok,4000))]); }catch(e){}
+ await kaiReady(items); const c=document.createElement('canvas'); let h='';
+ for(const [r,s] of items){ await consentCanvas(r,s,c); h+=`<img class="page" src="${c.toDataURL('image/png')}" alt="">`; }
+ $('#print').innerHTML=h;
  await Promise.all([...$('#print').querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
  const old=document.title; document.title=items.length>1?`壢中盃家長同意書_共${items.length}份`:`壢中盃家長同意書_${pad3(items[0][0].no)}_${items[0][0].name}`;
  addEventListener('afterprint',()=>{ document.title=old; },{once:true});
  setTimeout(()=>window.print(),50);
 }
-// 把一份同意書畫成 A4 圖（200dpi），版面跟列印的正式版一樣
+// 把一份同意書畫成 A4 圖（200dpi），只排版面，家長簽的內容一字不改
 const KAI='"DFKai-SB","標楷體","BiauKaiTC","BiauKai","LXGW WenKai TC","Noto Serif TC",serif';
 async function kaiReady(items){
- const txt='國立中央大學附屬中壢高級中學撞球社家長同意書報名編號由線上時簽署系統列印'+items.map(([r,s])=>pageHTML(r,{...s,sig:''}).replace(/<[^>]*>/g,'')).join('');
+ const txt='國立中央大學附屬中壢高級中學撞球社家長同意書報名編號由線上時簽署系統列印學生與均為活動稱間地點姓班級座日期民星五'+GAME.name+GAME.venue+items.map(([r,s])=>r.name+s.parent+JSON.stringify(consentParts(r,s))).join('');
  try{ await Promise.race([Promise.all([document.fonts.load('400 20px "LXGW WenKai TC"',txt),document.fonts.load('700 20px "LXGW WenKai TC"','家長同意書注意事項：')]),new Promise(ok=>setTimeout(ok,8000))]); }catch(e){}
 }
 async function consentCanvas(r,s,c=document.createElement('canvas')){
@@ -534,10 +538,11 @@ async function consentCanvas(r,s,c=document.createElement('canvas')){
  const fs=13.5*pt, lh=fs*1.65; F(13.5); y=para(cp.p1,L,y,lh,fs*2)+3*m;
  if(cp.items){ F(13.5,700); y=para('注意事項：',L,y,lh)+m; F(13.5); cp.items.forEach((t,i)=>{ put(`${i+1}.`,L+fs*1.35,y+lh/2,'right'); y=para(t,L+fs*1.6,y,lh)+1.2*m; }); }
  else y=para(cp.p2,L,y,lh,fs*2);
- let im=null; if(s.sig){ im=new Image(); im.src=s.sig; try{ await im.decode(); }catch(e){ im=null; } }
- const sh=11.3*m, gh=32*m;
- table(H-24*m-sh*2-gh,[[sh,[['家長姓名',s.parent||'']]],[gh,[['家長簽名','']],(X,Y,h)=>{ if(im&&im.width){ const k=Math.min(118*m/im.width,29*m/im.height); x.drawImage(im,X,Y+(h-im.height*k)/2,im.width*k,im.height*k); } }],[sh,[['簽署日期',cp.date.replace('簽署日期：','民國 ')]]]]);
- F(10); x.fillStyle='#444'; put(s.sig?'家長簽名為線上報名時簽署，由報名系統列印':'由報名系統列印',W/2,H-14.5*m,'center');
+ const pic=async u=>{ if(!u) return null; const i=new Image(); i.src=u; try{ await i.decode(); return i; }catch(e){ return null; } };
+ const st=STU[r.k]||{}, ims=[await pic(s.sig),await pic(st.sig)], roc=n=>{ const d=new Date(n); return `${d.getFullYear()-1911} 年 ${d.getMonth()+1} 月 ${d.getDate()} 日`; };
+ const sh=11.3*m, gh=28*m, half=(R-L)*.6-26*m, sg=im=>(X,Y,h)=>{ if(im&&im.width){ const k=Math.min((half-6*m)/im.width,25*m/im.height); x.drawImage(im,X,Y+(h-im.height*k)/2,im.width*k,im.height*k); } };
+ table(H-24*m-sh-gh*2,[[sh,[['家長姓名',s.parent||'']]],[gh,[['家長簽名',''],['簽署日期',roc(s.sigAt||r.at)]],sg(ims[0])],[gh,[['學生簽名',''],['簽署日期',st.at?roc(st.at):'']],sg(ims[1])]]);
+ F(10); x.fillStyle='#444'; put(s.sig&&st.sig?'家長與學生簽名均為線上簽署，由報名系統列印':s.sig?'家長簽名為線上報名時簽署，由報名系統列印':'由報名系統列印',W/2,H-14.5*m,'center');
  return c;
 }
 async function consentPNG(r,s){ await kaiReady([[r,s]]); return (await consentCanvas(r,s)).toDataURL('image/png'); }
@@ -629,6 +634,7 @@ document.addEventListener('click',async e=>{
  else if(a==='showpin'){ sheet.mode='pin'; sheet.pin=r.pin; openSheet(k,true); }
  else if(a==='unpay'){ await store.unpay(k); toast('已改回未繳'); }
  else if(a==='toggleid'){ showId[k]=!showId[k]; openSheet(k,true); }
+ else if(a==='resign'){ if(sheet.mode!=='resign'){ sheet.mode='resign'; openSheet(k,true); } else { sheet.mode='view'; await store.resign(k); toast('已清除，可以重簽了'); if(sheet.k===k) openSheet(k,true); } }
  else if(a==='del1'){ sheet.mode='del'; openSheet(k,true); }
  else if(a==='del2'){ const nm=r.name; closeSheet(); await store.del(k); toast(`已刪除 ${nm}`); }
  else if(a==='dlconsent'){ const url=await consentPNG(r,s); download(url,`同意書_${pad3(r.no)}_${r.name}.png`); }
@@ -637,6 +643,7 @@ document.addEventListener('click',async e=>{
  else if(a==='pdfall') pdfAll();
  else if(a==='csv') exportCSV();
  else if(a==='resetno'){ if(!resetArm){ resetArm=true; render(); setTimeout(()=>{ resetArm=false; render(); },4000); return; } resetArm=false; if(Object.keys(REGS).length) return toast('名單不是空的，不能歸零','bad'); await store.resetNo(); toast('編號已歸零，下一位是 001'); }
+ else if(a==='copysign'){ const u=new URL('sign.html',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製學生簽名連結'); }catch(_){ prompt('複製這個連結',u); } }
  else if(a==='copylink'){ const u=new URL('./',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製報名頁連結'); }catch(_){ prompt('複製這個連結',u); } }
  else if(a==='seed'){ $('#dp').hidden=true; seed(); store.refresh(); toast('已產生 28 筆假報名'); }
  else if(a==='wipe'){ $('#dp').hidden=true; sv(KEY,{n:0,regs:{},secret:{}}); store.refresh(); toast('已清空'); }
