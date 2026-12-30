@@ -412,6 +412,7 @@ function mainV(){
  <h3 class="sec">工具</h3>
  <div class="tools">
   <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
+  <button class="tool glass frost" data-act="pdfall"><i class="ic">${svg(PDF.st?IC.print:IC.down)}</i><b>${PDF.blob?'儲存同意書 PDF':'下載同意書 PDF'}</b><span>${PDF.st||(PDF.blob?'做好了，按這裡儲存或分享':`共 ${CS.length} 頁 A4，可以拿去 7-11 印`)}</span></button>
   <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>共 ${CS.length} 份，一人一頁${miss?`，其中 ${miss} 份沒有簽名`:'，可另存成 PDF'}</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
   ${!L.length&&CNT>0?`<button class="tool glass frost" data-act="resetno"><i class="ic">${svg(IC.down)}</i><b>編號從 001 重新開始</b><span>${resetArm?'再按一次確定':`名單是空的，目前編號停在 ${pad3(CNT)}`}</span></button>`:''}
@@ -501,24 +502,75 @@ async function printPages(items){
  addEventListener('afterprint',()=>{ document.title=old; },{once:true});
  setTimeout(()=>window.print(),50);
 }
-async function consentPNG(r,s){
- try{ await document.fonts.load('700 40px "Noto Sans TC"'); }catch(e){}
- const W=1240,H=1754,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
- x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#111';
- x.font='900 64px "Noto Sans TC"'; x.textAlign='center'; x.fillText('家　長　同　意　書',W/2,230);
- x.textAlign='left'; x.font='500 38px "Noto Sans TC"';
- const cp=consentParts(r,s), LH=cp.items?60:76; if(cp.items) x.font='500 32px "Noto Sans TC"';
- const wrap=(t,y,ind=true,left=120,first='')=>{ const fw=first?x.measureText(first).width:0, X=i=>i?left+fw:left; let line=ind?'　　':first, L=[]; for(const ch of t){ if(X(L.length)+x.measureText(line+ch).width>W-120&&!'，。、）」』：；！？'.includes(ch)){ L.push(line); line=''; } line+=ch; } L.push(line); L.forEach((l,i)=>x.fillText(l,i?X(1):left,y+i*LH)); return y+L.length*LH; };
- let y=380;
- y=wrap(cp.p1,y)+30;
- if(cp.items){ y=wrap('注意事項：',y,false)+6; cp.items.forEach((t,i)=>{ y=wrap(t,y,false,150,`${i+1}. `)+8; }); y+=50; }
- else y=wrap(cp.p2,y)+80;
- x.fillText('家長簽名：',120,y+120);
- if(s.sig){ const im=new Image(); await new Promise(ok=>{im.onload=im.onerror=ok; im.src=s.sig;}); const h=220, w=Math.min(700,im.width*h/im.height); x.drawImage(im,330,y,w,h); }
- x.strokeStyle='#555'; x.lineWidth=2; x.beginPath(); x.moveTo(330,y+150); x.lineTo(1100,y+150); x.stroke();
- wrap(cp.date,y+300,false);
- x.font='500 24px "Noto Sans TC"'; x.fillStyle='#888'; x.fillText(`壢中盃 報名編號 ${pad3(r.no)}・${r.cls} 班 ${r.seat} 號 ${r.name}`,120,H-110);
- return c.toDataURL('image/png');
+// 把一份同意書畫成 A4 圖（200dpi），版面跟列印的正式版一樣
+const KAI='"DFKai-SB","標楷體","BiauKaiTC","BiauKai","LXGW WenKai TC","Noto Serif TC",serif';
+async function kaiReady(items){
+ const txt='國立中央大學附屬中壢高級中學撞球社家長同意書報名編號由線上時簽署系統列印'+items.map(([r,s])=>pageHTML(r,{...s,sig:''}).replace(/<[^>]*>/g,'')).join('');
+ try{ await Promise.race([Promise.all([document.fonts.load('400 20px "LXGW WenKai TC"',txt),document.fonts.load('700 20px "LXGW WenKai TC"','家長同意書注意事項：')]),new Promise(ok=>setTimeout(ok,8000))]); }catch(e){}
+}
+async function consentCanvas(r,s,c=document.createElement('canvas')){
+ const W=1654,H=2339,m=W/210,pt=m*.3528,L=22*m,R=W-L,x=c.getContext('2d'),cp=consentParts(r,s);
+ c.width=W; c.height=H; x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle='#000'; x.textBaseline='middle';
+ const F=(n,w=400)=>{ x.font=`${w} ${n*pt}px ${KAI}`; }, put=(t,X,Y,al='left')=>{ x.textAlign=al; x.fillText(t,X,Y); };
+ // 自動換行、左右對齊；數字不拆開，標點不放行首
+ const para=(t,X,y,lh,ind=0)=>{ x.textAlign='left'; const rows=[]; let ln=[],w=ind;
+  for(const k of t.match(/[0-9A-Za-z:/.]+|./gu)||[]){ const kw=x.measureText(k).width;
+   if(ln.length&&X+w+kw>R&&!'，。、）」』：；！？'.includes(k)){ const mv=[]; while(ln.length>1&&'（「『'.includes(ln[ln.length-1][0])) mv.unshift(ln.pop()); rows.push(ln); ln=mv; w=mv.reduce((a,b)=>a+b[1],0); }
+   ln.push([k,kw]); w+=kw; }
+  rows.push(ln);
+  rows.forEach((g,i)=>{ let X0=X+(i?0:ind); const sum=g.reduce((a,b)=>a+b[1],0), gap=(i<rows.length-1||X0+sum>R)&&g.length>1?(R-X0-sum)/(g.length-1):0; g.forEach(([k,kw])=>{ x.fillText(k,X0,y+lh/2); X0+=kw+gap; }); y+=lh; });
+  return y; };
+ const table=(y,rows)=>{ const y0=y, th=26*m; F(13);
+  for(const [h,cells,draw] of rows){ let X=L; cells.forEach(([a,b],i)=>{ const cw=cells.length>1?(i?(R-L)*.4:(R-L)*.6):R-L;
+    x.fillStyle='#f1f1f1'; x.fillRect(X,y,th,h); x.fillStyle='#000'; put(a,X+th/2,y+h/2,'center');
+    if(b){ x.save(); const mx=cw-th-6*m, tw=x.measureText(b).width; if(tw>mx) F(13*mx/tw); put(b,X+th+3*m,y+h/2); x.restore(); }
+    x.strokeStyle='#000'; x.lineWidth=.7*pt; x.strokeRect(X,y,th,h); x.strokeRect(X+th,y,cw-th,h); X+=cw; });
+   if(draw) draw(L+th+3*m,y,h); y+=h; }
+  x.lineWidth=1.6*pt; x.strokeRect(L,y0,R-L,y-y0); return y; };
+ F(15); put(GAME.org,W/2,20.7*m,'center');
+ F(26,700); [...'家長同意書'].forEach((k,i)=>put(k,W/2+(i-2)*26*1.35*pt,33*m,'center'));
+ F(12); put(`報名編號：${pad3(r.no)}`,R,45.5*m,'right');
+ let y=table(49.5*m,[[11.3*m,[['活動名稱',GAME.name]]],[11.3*m,[['活動時間',`民國 ${GAME.year-1911} 年 1 月 29 日（星期五）${GAME.time}`]]],[11.3*m,[['活動地點',GAME.venue]]],[11.3*m,[['學生姓名',r.name],['班級座號',`${r.cls} 班 ${r.seat} 號`]]]])+6*m;
+ const fs=13.5*pt, lh=fs*1.65; F(13.5); y=para(cp.p1,L,y,lh,fs*2)+3*m;
+ if(cp.items){ F(13.5,700); y=para('注意事項：',L,y,lh)+m; F(13.5); cp.items.forEach((t,i)=>{ put(`${i+1}.`,L+fs*1.35,y+lh/2,'right'); y=para(t,L+fs*1.6,y,lh)+1.2*m; }); }
+ else y=para(cp.p2,L,y,lh,fs*2);
+ let im=null; if(s.sig){ im=new Image(); im.src=s.sig; try{ await im.decode(); }catch(e){ im=null; } }
+ const sh=11.3*m, gh=32*m;
+ table(H-24*m-sh*2-gh,[[sh,[['家長姓名',s.parent||'']]],[gh,[['家長簽名','']],(X,Y,h)=>{ if(im&&im.width){ const k=Math.min(118*m/im.width,29*m/im.height); x.drawImage(im,X,Y+(h-im.height*k)/2,im.width*k,im.height*k); } }],[sh,[['簽署日期',cp.date.replace('簽署日期：','民國 ')]]]]);
+ F(10); x.fillStyle='#444'; put(s.sig?'家長簽名為線上報名時簽署，由報名系統列印':'由報名系統列印',W/2,H-14.5*m,'center');
+ return c;
+}
+async function consentPNG(r,s){ await kaiReady([[r,s]]); return (await consentCanvas(r,s)).toDataURL('image/png'); }
+// 多份同意書合成一個 PDF：一份一頁 A4
+let PDF={st:'',blob:null,name:''};
+async function makePDF(items){
+ const enc=new TextEncoder(), parts=[], off=[]; let len=0;
+ const add=d=>{ const b=typeof d==='string'?enc.encode(d):d; parts.push(b); len+=b.length; }, obj=(n,d)=>{ off[n]=len; add(`${n} 0 obj\n`); [].concat(d).forEach(add); add('\nendobj\n'); };
+ await kaiReady(items); const c=document.createElement('canvas'), N=items.length;
+ add('%PDF-1.4\n'); obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,`<</Type/Pages/Count ${N}/Kids[${items.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]>>`);
+ for(let i=0;i<N;i++){ PDF.st=`製作中 ${i+1}／${N}`; render(); await consentCanvas(...items[i],c);
+  const j=new Uint8Array(await (await new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))).arrayBuffer()), n=3+i*3, cs='q 595.28 0 0 841.89 0 0 cm /I Do Q';
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`);
+  obj(n+1,[`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`,j,'\nendstream']);
+  obj(n+2,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream`); }
+ const xr=len, cnt=3+N*3; add(`xref\n0 ${cnt}\n0000000000 65535 f \n`); for(let i=1;i<cnt;i++) add(`${String(off[i]).padStart(10,'0')} 00000 n \n`);
+ add(`trailer\n<</Size ${cnt}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`); c.width=c.height=0;
+ return new Blob(parts,{type:'application/pdf'});
+}
+// 手機：做好後再按一次開分享（存到檔案／傳到 ibon）；電腦：直接下載
+async function savePDF(){
+ const file=new File([PDF.blob],PDF.name,{type:'application/pdf'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==='AbortError') return; } }
+ const u=URL.createObjectURL(PDF.blob); download(u,PDF.name); setTimeout(()=>URL.revokeObjectURL(u),6e4);
+}
+async function pdfAll(){
+ if(PDF.blob) return savePDF(); if(PDF.st) return;
+ const items=list().filter(x=>x.type==='s').map(x=>[x,SEC[x.k]||{}]); if(!items.length) return toast('沒有可以下載的同意書','bad');
+ try{ const b=await makePDF(items); PDF={st:'',blob:b,name:`壢中盃家長同意書_共${items.length}份.pdf`}; setTimeout(()=>{ PDF={st:'',blob:null,name:''}; render(); },12e4);
+  if(matchMedia('(pointer:coarse)').matches) toast('PDF 做好了，再按一次儲存','gold'); else savePDF();
+ }catch(e){ PDF={st:'',blob:null,name:''}; toast('PDF 製作失敗，再試一次','bad'); }
+ render();
 }
 function download(url,name){ const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
 
@@ -582,6 +634,7 @@ document.addEventListener('click',async e=>{
  else if(a==='dlconsent'){ const url=await consentPNG(r,s); download(url,`同意書_${pad3(r.no)}_${r.name}.png`); }
  else if(a==='printone') printPages([[r,s]]);
  else if(a==='printall') printPages(list().filter(x=>x.type==='s').map(x=>[x,SEC[x.k]||{}]));
+ else if(a==='pdfall') pdfAll();
  else if(a==='csv') exportCSV();
  else if(a==='resetno'){ if(!resetArm){ resetArm=true; render(); setTimeout(()=>{ resetArm=false; render(); },4000); return; } resetArm=false; if(Object.keys(REGS).length) return toast('名單不是空的，不能歸零','bad'); await store.resetNo(); toast('編號已歸零，下一位是 001'); }
  else if(a==='copylink'){ const u=new URL('./',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製報名頁連結'); }catch(_){ prompt('複製這個連結',u); } }
