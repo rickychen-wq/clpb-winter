@@ -7,6 +7,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@clpb-winter.app'; }
     function open() { return request.time < timestamp.date(2027, 1, 5) + duration.value(16, 'h'); }
+    function signOpen() { return request.time < timestamp.date(2027, 1, 29) + duration.value(16, 'h'); } // 學生簽名開放到比賽當天
     function counter() { return /databases/$(database)/documents/meta/counter; }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
 
@@ -49,6 +50,29 @@ service cloud.firestore {
     match /regs/{key} {
       allow read, update, delete: if isAdmin();
       allow create: if open() && validReg(key, request.resource.data);
+    }
+
+    // 學生簽名名單（公開，姓名有遮）：由後台建立，學生簽名時只能把 done 改成 true
+    match /signers/{key} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (signOpen()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+        && request.resource.data.done == true
+        && !exists(/databases/$(database)/documents/stusig/$(key))
+        && existsAfter(/databases/$(database)/documents/stusig/$(key)));
+    }
+
+    // 學生簽名（只有後台讀得到）：身分證末 4 碼要跟報名資料一樣，簽過就不能再改
+    match /stusig/{key} {
+      allow read, update, delete: if isAdmin();
+      allow create: if signOpen()
+        && request.resource.data.keys().hasOnly(['v', 'sig', 'at'])
+        && request.resource.data.at is number
+        && str(request.resource.data.sig, 100, 400000)
+        && str(request.resource.data.v, 4, 4)
+        && get(/databases/$(database)/documents/secret/$(key)).data.idno[6:10] == request.resource.data.v
+        && getAfter(/databases/$(database)/documents/signers/$(key)).data.done == true;
     }
 
     // 後台操作紀錄：只能新增、不能改也不能刪
