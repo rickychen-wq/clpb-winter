@@ -271,7 +271,10 @@ const CONSENT_ITEMS = [
  '身體不舒服請馬上告訴工作人員。如果有緊急狀況，我們會先送醫，再通知家長。',
  '這裡填的資料只用來辦這次比賽的保險，比賽結束後 30 天內刪除。',
 ];
-const CAP = 63; // 報名人數上限（firestore.rules 的 no <= 63 要一起改）
+const MAIN = 63, WAIT = 16; // 正取到 063，之後的 16 個是候補（admin.html 的 MAIN 要一起改）
+const WAIT_FEE = 50; // 候補沒上場只收 50 元，補位上場一樣收 300 元
+const CAP = MAIN+WAIT; // 報名人數上限（firestore.rules 的 no <= 79 要一起改）
+const waitNo=n=>n>MAIN?n-MAIN:0; // 候補第幾位，0 = 正取
 const LINE_URL = 'https://line.me/R/ti/g/bSujFSfssQ';
 const KEY='wc-demo-v1', KDONE='wc-done-v1', KDRAFT='wc-draft-v1';
 
@@ -283,8 +286,9 @@ const sv=(k,v,s=localStorage)=>{try{s.setItem(k,JSON.stringify(v))}catch(e){}};
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pad2=n=>String(n).padStart(2,'0');
 const pad3=n=>String(n).padStart(3,'0');
-let closeOverride=false, isFull=false;
+let closeOverride=false, isFull=false, isWait=false;
 const fullOf=c=>!!c&&!(c.free||[]).length&&(c.n||0)>=CAP;
+const waitOf=c=>!!c&&!(c.free||[]).length&&(c.n||0)>=MAIN; // 下一個報名的人是候補
 const isClosed=()=>closeOverride||Date.now()>=CLOSE_AT;
 
 /* ================= 資料驗證 ================= */
@@ -322,6 +326,7 @@ function payload(f,no){
 }
 let submit;
 if(DEMO){
+ const cd=ld(KEY); isFull=fullOf(cd); isWait=waitOf(cd);
  submit=f=>new Promise((ok,no)=>setTimeout(()=>{
   if(isClosed()) return no(new Error('closed'));
   const d=ld(KEY)||{n:0,regs:{},secret:{}}, k=keyOf(f);
@@ -334,7 +339,7 @@ if(DEMO){
 } else {
  firebase.initializeApp(FBCFG);
  const db=firebase.firestore();
- db.doc('meta/counter').onSnapshot(d=>{ const v=fullOf(d.data()); if(v!==isFull){ isFull=v; if(step==='home') render(false); tick(); } },()=>{});
+ db.doc('meta/counter').onSnapshot(d=>{ const v=fullOf(d.data()), w=waitOf(d.data()); if(v!==isFull||w!==isWait){ isFull=v; isWait=w; if(step==='home') render(false); tick(); } },()=>{});
  submit=f=>{
   if(isClosed()) return Promise.reject(new Error('closed'));
   const k=keyOf(f), cr=db.doc('meta/counter');
@@ -429,7 +434,7 @@ const V_={
   const mine=ld(KDONE);
   if(mine) return `
    <div class="hero"><div class="eyebrow">CLPB・壢中盃</div></div>
-   <div class="done-h" style="margin-top:20px"><h2>你已經報名了</h2><p>當天報到時說出你的編號</p></div>
+   <div class="done-h" style="margin-top:20px"><h2>${waitNo(mine.no)?'你已經報名候補了':'你已經報名了'}</h2><p>當天報到時說出你的編號</p></div>
    ${ticket(mine,false)}
    <a class="btn line wide rz" href="${LINE_URL}" target="_blank" rel="noopener">${IC.line}加入壢中盃 LINE 群組</a>
    <button class="lnk rz" data-act="another">幫其他人報名</button>`;
@@ -446,14 +451,15 @@ const V_={
    </div>
    <div class="venue glass frost">${svg(IC.pin)}<div><b>${GAME.venue}</b><span>${GAME.area}・${GAME.time}</span></div></div>
    ${isClosed()||isFull?`<div class="closed glass frost"><h2>${isClosed()?'報名已截止':'報名已額滿'}</h2><p>有問題請找撞球社幹部</p></div>`:`
-   <div class="cd glass frost"><div class="k">報名倒數・1/5 23:59 截止</div><div class="t" id="cdt"></div></div>
-   <button class="btn pri wide" data-act="start">開始報名</button>
+   ${isWait?`<div class="closed glass frost"><h2>正取已滿，開放候補</h2><p>再收 ${WAIT} 位候補。當天有人沒到就由候補上場，沒輪到也可以在旁邊自己練習</p></div>`:''}
+   <div class="cd glass frost"><div class="k">${isWait?'候補':''}報名倒數・1/5 23:59 截止</div><div class="t" id="cdt"></div></div>
+   <button class="btn pri wide" data-act="start">${isWait?'報名候補':'開始報名'}</button>
    <div class="rules glass frost">
     <h3>報名須知</h3>
     <ul>
      <li>中大壢中學生要填<b>保險資料</b>，並請<b>家長線上簽名</b></li>
      <li>報名完成會拿到<b>報名編號</b>，請截圖存起來</li>
-     <li>比賽當天報到時說出編號、繳 <b>${GAME.fee} 元</b>，就能拿到登入 PIN</li>
+     ${isWait?`<li>補位上場繳 <b>${GAME.fee} 元</b>；沒有上場繳 <b>${WAIT_FEE} 元</b>，可以在旁邊自己練習</li>`:`<li>比賽當天報到時說出編號、繳 <b>${GAME.fee} 元</b>，就能拿到登入 PIN</li>`}
      <li>記得加入壢中盃 <b>LINE 群組</b>，賽程和通知都在裡面</li>
     </ul>
    </div>`}`;
@@ -510,8 +516,8 @@ const V_={
    <h3>家長簽名</h3>${F.sig?`<img class="sigimg" src="${F.sig}" alt="家長簽名">`:''}`:''}
   </div>`; },
  done(){
-  const mine=ld(KDONE);
-  return `<div class="done-h"><div class="ok">${svg(IC.check)}</div><h2>報名成功！</h2><p>請截圖存下這張報名券</p></div>
+  const mine=ld(KDONE), w=waitNo(mine.no);
+  return `<div class="done-h"><div class="ok">${svg(IC.check)}</div><h2>${w?'候補報名成功！':'報名成功！'}</h2><p>${w?`你是候補第 ${w} 位，`:''}請截圖存下這張報名券</p></div>
   ${ticket(mine,true)}
   <a class="btn line wide glow" id="joinline" href="${LINE_URL}" target="_blank" rel="noopener" style="margin-bottom:14px">${IC.line}加入壢中盃 LINE 群組</a>
   <div class="next glass frost">
@@ -519,20 +525,21 @@ const V_={
    <ol>
     <li id="nx1"><i>1</i><div><b>加入壢中盃 LINE 群組</b><br><span>賽程和比賽通知都會在群組公布</span></div></li>
     <li><i>2</i><div><b>${esc(GAME.date)}（${GAME.dow}）${GAME.start} 前到${GAME.venue}報到</b><br><span>跟門口幹部說你的報名編號</span></div></li>
-    <li><i>3</i><div><b>繳 ${GAME.fee} 元，拿登入 PIN</b><br><span>之後用 PIN 登入賽程系統看自己的比賽</span></div></li>
+    ${w?`<li><i>3</i><div><b>等現場通知要不要補位</b><br><span>補位上場繳 ${GAME.fee} 元；沒有上場繳 ${WAIT_FEE} 元，可以在旁邊自己練習</span></div></li>`:`<li><i>3</i><div><b>繳 ${GAME.fee} 元，拿登入 PIN</b><br><span>之後用 PIN 登入賽程系統看自己的比賽</span></div></li>`}
    </ol>
   </div>
   <button class="lnk" data-act="another">幫其他人報名</button>`;
  },
 };
 function ticket(m,anim){
+ const w=waitNo(m.no);
  return `<div class="ticket glass frost ${anim?'pulse':'rz'}"><div class="wm">${pad3(m.no)}</div>
-  <div class="lbl">ENTRY NO.</div>
+  <div class="lbl">${w?`候補第 ${w} 位`:'ENTRY NO.'}</div>
   <div class="no" id="tno">${anim?'000':pad3(m.no)}</div>
   <div class="nm">${esc(m.name)}</div>
   <div class="tp">${m.type==='s'?`中大壢中・${esc(m.cls)} 班 ${esc(m.seat)} 號`:'外校朋友'}</div>
   <div class="cut"></div>
-  <div class="foot"><div><b class="o">${esc(GAME.date)}</b><span>比賽日</span></div><div><b class="o">${GAME.start}</b><span>開始</span></div><div><b class="o">${GAME.fee}</b><span>當天繳費（元）</span></div></div>
+  <div class="foot"><div><b class="o">${esc(GAME.date)}</b><span>比賽日</span></div><div><b class="o">${GAME.start}</b><span>開始</span></div><div><b class="o">${w?`${WAIT_FEE}／${GAME.fee}`:GAME.fee}</b><span>${w?'沒上場／上場（元）':'當天繳費（元）'}</span></div></div>
  </div>`;
 }
 
@@ -596,7 +603,7 @@ async function send(){
   submitting=false; go('done');
  }catch(e){
   submitting=false;
-  lastErr=e.message==='full'?`${CAP} 個名額已經報滿了，有問題請找撞球社幹部。`:e.message==='dup'?(F.type==='s'?`${esc(F.cls)} 班 ${+F.seat} 號已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。`:'這支手機已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。'):e.message==='closed'?'報名已經截止了，有問題請找撞球社幹部。':'網路好像有問題，資料還在，再按一次「確認送出」。';
+  lastErr=e.message==='full'?`名額和候補都已經報滿了，有問題請找撞球社幹部。`:e.message==='dup'?(F.type==='s'?`${esc(F.cls)} 班 ${+F.seat} 號已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。`:'這支手機已經報名過了。如果你沒報過，請重新整理頁面再試一次，還是不行就找撞球社幹部。'):e.message==='closed'?'報名已經截止了，有問題請找撞球社幹部。':'網路好像有問題，資料還在，再按一次「確認送出」。';
   render(false); toast(e.message==='dup'?'已經報名過了':'送出失敗','bad');
  }
 }
@@ -656,7 +663,7 @@ function burst(){
 function tick(){
  const ms=Math.max(0,CLOSE_AT-Date.now()), d=Math.floor(ms/864e5), h=Math.floor(ms/36e5)%24, m=Math.floor(ms/6e4)%60, s=Math.floor(ms/1e3)%60;
  const t=$('#cdt'); if(t) t.innerHTML=[[d,'天'],[h,'時'],[m,'分'],[s,'秒']].map(([v,l])=>`<div><b>${pad2(v)}</b><span>${l}</span></div>`).join('');
- $('#clock').innerHTML=isClosed()?'<small>報名已截止</small>':isFull?'<small>報名已額滿</small>':`<small>截止</small> ${d}天 ${pad2(h)}:${pad2(m)}`;
+ $('#clock').innerHTML=isClosed()?'<small>報名已截止</small>':isFull?'<small>報名已額滿</small>':`<small>${isWait?'候補截止':'截止'}</small> ${d}天 ${pad2(h)}:${pad2(m)}`;
  if(isClosed()&&step==='home'&&t) render(false);
 }
 setInterval(tick,1000);

@@ -241,6 +241,7 @@ const ADMIN_EMAIL = 'admin@clpb-winter.app';
 const PLAYER_EMAIL = no=>`w${no}@clpb-winter.app`; // 賽程系統登入用帳號
 const CLOSE_AT = new Date('2027-01-06T00:00:00+08:00').getTime();
 const GAME = {year:2027,date:'1/29',time:'13:00 – 17:00',venue:'準將撞球運動館',name:'壢中盃撞球交流賽',fee:300,org:'國立中央大學附屬中壢高級中學撞球社'};
+const MAIN=63, WAIT_FEE=50; // 064 以後是候補；沒上場收 50 元，補位上場收 300 元（index.html 的 MAIN、WAIT_FEE 要一起改）
 const SIGN_ONLY=[63]; // 只交家長同意書、不列入參賽人數的報名編號
 const KEY='wc-demo-v1', KME='wc-admin-demo';
 
@@ -269,27 +270,30 @@ const svg=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
 let REGS={}, SEC={}, STU={}, SGN=null, LOG=[], CNT=0, authed=false, ready=false;
 // 操作紀錄：記下是哪種裝置做的，方便之後對照
 const DEV=(()=>{ const u=navigator.userAgent; const os=/iPhone/.test(u)?'iPhone':/iPad/.test(u)?'iPad':/Android/.test(u)?'Android':/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':/Linux/.test(u)?'Linux':'其他'; const b=/Line\//.test(u)?'LINE':/CriOS|Chrome/.test(u)?'Chrome':/Safari/.test(u)?'Safari':/Firefox/.test(u)?'Firefox':''; return (os+' '+b).trim(); })();
-// 刪除報名時要不要回收編號：沒收過款（沒開賽程登入帳號）的才回收
-const recyclable=r=>!!r&&Number.isInteger(r.no)&&r.no>0&&!r.pin;
+// 刪除報名時要不要回收編號：沒收過款（沒開賽程登入帳號）的才回收；開始排候補後，正取的空位留給候補，不再發給新報名的人
+const recyclable=r=>!!r&&Number.isInteger(r.no)&&r.no>0&&!r.pin&&!r.paid&&!(r.no<=MAIN&&CNT>MAIN);
 const withFree=(fr,no)=>[...new Set([...(fr||[]),no])].sort((a,b)=>a-b);
 const logEntry=(act,r)=>({act,no:r?r.no:null,name:r?r.name:'',at:Date.now(),dev:DEV});
 // 學生簽名名單（sign.html 看得到的）：姓名遮中間，只放壢中生
 const mask=n=>{ const a=[...n]; return a.length<3?a[0]+'○':a[0]+'○'.repeat(Math.min(3,a.length-2))+a[a.length-1]; };
 const signerOf=(k,r)=>({no:r.no,cls:r.cls,seat:r.seat,name:mask(r.name),cv:(SEC[k]||{}).cv||1,done:!!STU[k]});
 const signerDiff=()=>{ const o=[]; for(const [k,r] of Object.entries(REGS)){ if(r.type!=='s') continue; const w=signerOf(k,r), h=SGN[k]; if(!h||Object.keys(w).some(x=>w[x]!==h[x])) o.push([k,w]); } for(const k in SGN) if(!REGS[k]) o.push([k,null]); return o; };
+let GATE=null; // 學生簽名頁的密碼設定（null = 還沒設，誰都能進）
 let store;
 if(DEMO){
- const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; STU=d.stusig||{}; SGN=d.signers||{}; const df=signerDiff(); if(df.length){ d.signers=SGN; df.forEach(([k,w])=>{ if(w) SGN[k]=w; else delete SGN[k]; }); sv(KEY,d); } CNT=d.n||0; LOG=(d.log||[]).slice().sort((a,b)=>b.at-a.at).slice(0,50); };
+ const pull=()=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; REGS=d.regs; SEC=d.secret; STU=d.stusig||{}; SGN=d.signers||{}; GATE=d.gate?{at:d.gateAt}:null; const df=signerDiff(); if(df.length){ d.signers=SGN; df.forEach(([k,w])=>{ if(w) SGN[k]=w; else delete SGN[k]; }); sv(KEY,d); } CNT=d.n||0; LOG=(d.log||[]).slice().sort((a,b)=>b.at-a.at).slice(0,50); };
  const addLog=(d,e)=>{ (d.log=d.log||[]).push(e); };
  const push=f=>{ const d=ld(KEY)||{n:0,regs:{},secret:{}}; f(d); sv(KEY,d); pull(); render(); };
  store={
   login(pw){ return new Promise((ok,no)=>setTimeout(()=>pw==='demo'?(sv(KME,1),authed=true,pull(),ready=true,ok()):no(new Error('bad')),450)); },
   refresh(){ pull(); render(); },
   logout(){ localStorage.removeItem(KME); authed=false; return Promise.resolve(); },
-  pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); Object.assign(r,{paid:true,paidAt:Date.now(),pin}); addLog(d,logEntry('pay',r)); }); ok(pin); },500)); },
-  unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null}); addLog(d,logEntry('unpay',d.regs[k])); }); return Promise.resolve(); },
+  pay(k){ return new Promise(ok=>setTimeout(()=>{ let pin; push(d=>{ const r=d.regs[k]; pin=r.pin||rndPin(); const w=standby(r); Object.assign(r,{paid:true,paidAt:Date.now(),pin,amt:GAME.fee}); if(w) r.up=true; addLog(d,logEntry(w?'up':'pay',r)); }); ok(pin); },500)); },
+  pay50(k){ push(d=>{ Object.assign(d.regs[k],{paid:true,paidAt:Date.now(),amt:WAIT_FEE}); addLog(d,logEntry('pay50',d.regs[k])); }); return Promise.resolve(); },
+  unpay(k){ push(d=>{ Object.assign(d.regs[k],{paid:false,paidAt:null,amt:null,up:false}); addLog(d,logEntry('unpay',d.regs[k])); }); return Promise.resolve(); },
   del(k){ push(d=>{ const r=d.regs[k]; addLog(d,logEntry('del',r)); if(recyclable(r)) d.free=withFree(d.free,r.no); delete d.regs[k]; delete d.secret[k]; if(d.stusig) delete d.stusig[k]; }); return Promise.resolve(); },
   resign(k){ push(d=>{ delete d.stusig[k]; }); return Promise.resolve(); },
+  setGate(pw){ push(d=>{ d.gate=pw; d.gateAt=Date.now(); }); return Promise.resolve(); },
   resetNo(){ push(d=>{ d.n=0; d.free=[]; addLog(d,logEntry('reset',null)); }); return Promise.resolve(); },
  };
  authed=!!ld(KME); if(authed){ pull(); ready=true; }
@@ -318,10 +322,11 @@ if(DEMO){
     catch(e){ if(e.code==='auth/email-already-in-use') throw new Error('這個編號的登入帳號已經存在，請找 Ricky 處理'); throw e; }
     finally{ a.signOut().catch(()=>{}); }
    }
-   const b=db.batch(); b.update(db.doc('regs/'+k),{paid:true,paidAt:Date.now(),pin}); b.set(db.collection('log').doc(),logEntry('pay',r)); await b.commit();
+   const b=db.batch(); const w=standby(r); b.update(db.doc('regs/'+k),{paid:true,paidAt:Date.now(),pin,amt:GAME.fee,...(w?{up:true}:{})}); b.set(db.collection('log').doc(),logEntry(w?'up':'pay',r)); await b.commit();
    return pin;
   },
-  unpay(k){ const b=db.batch(); b.update(db.doc('regs/'+k),{paid:false,paidAt:null}); b.set(db.collection('log').doc(),logEntry('unpay',REGS[k])); return b.commit().catch(fail); },
+  async pay50(k){ const b=db.batch(); b.update(db.doc('regs/'+k),{paid:true,paidAt:Date.now(),amt:WAIT_FEE}); b.set(db.collection('log').doc(),logEntry('pay50',REGS[k])); await b.commit(); },
+  unpay(k){ const b=db.batch(); b.update(db.doc('regs/'+k),{paid:false,paidAt:null,amt:null,up:false}); b.set(db.collection('log').doc(),logEntry('unpay',REGS[k])); return b.commit().catch(fail); },
   del(k){
    const cr=db.doc('meta/counter'), rr=db.doc('regs/'+k);
    return db.runTransaction(async tx=>{
@@ -332,12 +337,18 @@ if(DEMO){
    }).catch(fail);
   },
   resign(k){ const b=db.batch(); b.delete(db.doc('stusig/'+k)); b.update(db.doc('signers/'+k),{done:false}); return b.commit().catch(fail); },
+  // 每次改密碼都開一個新的簽名頁帳號，舊密碼馬上失效
+  async setGate(pw){
+   const email=`sign-${Date.now().toString(36)}${Math.random().toString(36).slice(2,8)}@clpb-winter.app`, a=auxAuth();
+   try{ await a.createUserWithEmailAndPassword(email,pw); } finally{ a.signOut().catch(()=>{}); }
+   await db.doc('meta/signgate').set({email,at:Date.now()});
+  },
   resetNo(){ const b=db.batch(); b.set(db.doc('meta/counter'),{n:0,free:[]}); b.set(db.collection('log').doc(),logEntry('reset',null)); return b.commit().catch(fail); },
  };
  auth.onAuthStateChanged(u=>{
   un.forEach(f=>f()); un=[]; got=new Set(); REGS={}; SEC={}; STU={}; SGN=null; gs=0; ready=false;
   authed=!!(u&&u.email===ADMIN_EMAIL);
-  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); let a1=0,a2=0; un.push(watchS('stusig',o=>{ STU=o; return a1++; })); un.push(watchS('signers',o=>{ SGN=o; return a2++; })); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); un.push(db.collection('log').orderBy('at','desc').limit(50).onSnapshot(sn=>{ LOG=sn.docs.map(d=>d.data()); if(ready) render(); },fail)); }
+  if(authed){ un.push(watch('regs',o=>REGS=o)); un.push(watch('secret',o=>SEC=o)); let a1=0,a2=0; un.push(watchS('stusig',o=>{ STU=o; return a1++; })); un.push(watchS('signers',o=>{ SGN=o; return a2++; })); un.push(db.doc('meta/signgate').onSnapshot(d=>{ GATE=d.exists?d.data():null; if(ready) render(); },fail)); un.push(db.doc('meta/counter').onSnapshot(d=>{ CNT=(d.data()||{}).n||0; if(ready) render(); },fail)); un.push(db.collection('log').orderBy('at','desc').limit(50).onSnapshot(sn=>{ LOG=sn.docs.map(d=>d.data()); if(ready) render(); },fail)); }
   render();
  });
 }
@@ -373,9 +384,12 @@ function pump(){
 /* ================= 畫面 ================= */
 let q='', filt='all', lastV=null, showId={}, resetArm=false;
 const list=()=>Object.entries(REGS).map(([k,r])=>({k,...r})).sort((a,b)=>a.no-b.no);
+const waitNo=r=>r.no>MAIN?r.no-MAIN:0; // 候補第幾位，0 = 正取
+const standby=r=>!!waitNo(r)&&!r.up; // 候補而且還沒補位上場
+const got=r=>r.paid?(r.amt||GAME.fee):0; // 實際收到多少
 const signOnly=r=>SIGN_ONLY.includes(r.no);
 const sub=r=>r.type==='s'?`${esc(r.cls)} 班 ${esc(r.seat)} 號`:`外校・${esc(r.phone||'')}`;
-const F_={all:['全部',()=>true],unpaid:['未繳',r=>!r.paid&&!signOnly(r)],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
+const F_={all:['全部',()=>true],wait:['候補',r=>!!waitNo(r)],unpaid:['未繳',r=>!r.paid&&!signOnly(r)],paid:['已繳',r=>r.paid],s:['壢中',r=>r.type==='s'],o:['外校',r=>r.type==='o']};
 function match(r){
  if(!q) return true; const s=q.trim();
  if(/^\d+$/.test(s)) return String(r.no)===String(+s)||pad3(r.no).startsWith(s)||(r.cls||'').startsWith(s)||(s.length>=4&&(r.phone||'').includes(s));
@@ -400,7 +414,7 @@ function loginV(){
 }
 function mainV(){
  if(!ready) return `<div class="empty" style="margin-top:40px"><i class="spin" style="display:inline-block;vertical-align:middle;margin-right:10px"></i>讀取資料中…</div>`;
- const L=list(), P=L.filter(r=>!signOnly(r)), nx=L.length-P.length, n=P.length, ns=P.filter(r=>r.type==='s').length, np=P.filter(r=>r.paid).length;
+ const L=list(), P=L.filter(r=>!signOnly(r)&&!standby(r)), nx=L.filter(signOnly).length, nw=L.filter(standby).length, sum=L.reduce((a,r)=>a+got(r),0), n=P.length, ns=P.filter(r=>r.type==='s').length, np=P.filter(r=>r.paid).length;
  const CS=L.filter(r=>r.type==='s'), miss=CS.filter(r=>!(SEC[r.k]||{}).sig).length, un=CS.filter(r=>!STU[r.k]).length;
  const pic=(s,t)=>s?`<i><img src="${esc(s)}" alt="${t}"></i>`:'<i class="no">未簽</i>';
  const shown=L.filter(F_[filt][1]).filter(match);
@@ -409,20 +423,21 @@ function mainV(){
  return `
  <div class="bar"><h2>報名後台</h2><span class="chip ${open?'cy':'red'}">${open?`報名中・剩 ${Math.ceil(left/864e5)} 天`:'報名已截止'}</span></div>
  <div class="stats">
-  <div class="stat glass frost cy"><div class="o">${n}<small>人</small></div><span>參賽${nx?`・另 ${nx} 位只簽名`:'人數'}</span></div>
+  <div class="stat glass frost cy"><div class="o">${n}<small>人</small></div><span>參賽${nw?`・候補 ${nw} 位`:nx?`・另 ${nx} 位只簽名`:'人數'}</span></div>
   <div class="stat glass frost"><div class="o">${ns}<small>／${n-ns}</small></div><span>壢中生／外校</span></div>
   <div class="stat glass frost gold"><div class="o">${np}<small>／${n}</small></div><span>已繳費</span><div class="pb"><i style="width:${n?np/n*100:0}%"></i></div></div>
-  <div class="stat glass frost"><div class="o">${(np*GAME.fee).toLocaleString()}<small>元</small></div><span>已收金額</span></div>
+  <div class="stat glass frost"><div class="o">${sum.toLocaleString()}<small>元</small></div><span>已收金額</span></div>
  </div>
  <div class="find"><div class="in"><svg class="ico" viewBox="0 0 24 24">${IC.search}</svg><input id="q" type="text" inputmode="search" placeholder="輸入編號或姓名" value="${esc(q)}" autocomplete="off" enterkeyhint="search">${q?'<button class="clr" data-act="clr" aria-label="清除">×</button>':''}</div></div>
  <div class="chips">${Object.entries(F_).map(([k,[t,f]])=>`<button class="${filt===k?'on':''}" data-filt="${k}">${t}<em>${L.filter(f).length}</em></button>`).join('')}</div>
- <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${sub(r)}</small></span><span class="chip ${r.paid?'gold':signOnly(r)?'cy':''}">${r.paid?'已繳':signOnly(r)?'只簽名':'未繳'}</span></button>`).join(''):`<div class="empty">${L.length?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
+ <div class="list">${shown.length?shown.map(r=>`<button class="row glass frost ${r.paid?'paid':''} ${exact&&exact.k===r.k?'hit':''}" data-open="${esc(r.k)}"><span class="no">${pad3(r.no)}</span><span class="mid"><b>${esc(r.name)}</b><small>${waitNo(r)?`候補第 ${waitNo(r)} 位${r.up?'（已補位）':''}・`:''}${sub(r)}</small></span><span class="chip ${r.paid?'gold':signOnly(r)?'cy':''}">${r.paid?(standby(r)?`已繳 ${WAIT_FEE}`:'已繳'):signOnly(r)?'只簽名':'未繳'}</span></button>`).join(''):`<div class="empty">${L.length?'找不到符合的報名':'還沒有人報名'}</div>`}</div>
  <h3 class="sec">同意書簽名・學生已簽 ${CS.length-un}／${CS.length}</h3>
   <div class="sgs"><div class="sg h"><span>學生</span><span>家長簽名</span><span>學生簽名</span></div>${CS.map(r=>`<button class="sg glass" data-open="${esc(r.k)}"><span><b>${esc(r.name)}</b><small>${pad3(r.no)}・${sub(r)}</small></span>${pic((SEC[r.k]||{}).sig,'家長簽名')}${pic((STU[r.k]||{}).sig,'學生簽名')}</button>`).join('')}</div>
  <h3 class="sec">工具</h3>
  <div class="tools">
   <button class="tool glass frost" data-act="csv"><i class="ic">${svg(IC.xls)}</i><b>匯出 Excel</b><span>全部報名資料（含保險資料）</span></button>
   <button class="tool glass frost" data-act="copysign"><i class="ic">${svg(IC.link)}</i><b>複製學生簽名連結</b><span>${un?`還有 ${un} 位沒簽`:'全部簽完了'}</span></button>
+  <button class="tool glass frost" data-act="gate"><i class="ic">${svg(IC.lock)}</i><b>${GATE?'更改簽名頁密碼':'設定簽名頁密碼'}</b><span>${GATE?'已上鎖，要密碼才能進':'還沒設定，現在誰都能進'}</span></button>
   <button class="tool glass frost" data-act="pdfall"><i class="ic">${svg(PDF.st?IC.print:IC.down)}</i><b>${PDF.blob?'儲存同意書 PDF':'下載同意書 PDF'}</b><span>${PDF.st||(PDF.blob?'做好了，按這裡儲存或分享':`共 ${CS.length} 頁 A4${un?`，${un} 位學生還沒簽`:'，兩個簽名都有'}`)}</span></button>
   <button class="tool glass frost" data-act="printall"><i class="ic">${svg(IC.print)}</i><b>列印全部同意書</b><span>共 ${CS.length} 份，一人一頁${miss?`，其中 ${miss} 份沒有簽名`:'，可另存成 PDF'}</span></button>
   <button class="tool glass frost" data-act="copylink"><i class="ic">${svg(IC.link)}</i><b>複製報名頁連結</b><span>貼到 LINE 給大家</span></button>
@@ -431,7 +446,7 @@ function mainV(){
  <h3 class="sec">操作紀錄</h3>
  <div class="logs glass frost">${LOG.length?LOG.map(e=>{ const [t,c]=LA[e.act]||[e.act,'']; return `<div class="lg"><span class="tm">${tm(e.at)}</span><span class="chip ${c}">${t}</span><b>${e.no?pad3(e.no)+' ':''}${esc(e.name||'')}</b><small>${esc(e.dev||'')}</small></div>`; }).join(''):'<div class="lg none">還沒有任何操作</div>'}</div>`;
 }
-const LA={pay:['收款','gold'],unpay:['改回未繳',''],del:['刪除','red'],reset:['編號歸零','cy']};
+const LA={pay:['收款','gold'],pay50:['候補收 50','gold'],up:['補位上場','gold'],unpay:['改回未繳',''],del:['刪除','red'],reset:['編號歸零','cy']};
 function render(){
  const v=$('#view'), key=authed?'main':'login';
  // 打字中不整頁重畫，只更新列表區
@@ -447,17 +462,33 @@ function render(){
 /* ================= 報名者詳細 ================= */
 const sheet={k:null,mode:'view',pin:null,busy:false};
 function closeSheet(){ $('#sheetroot').innerHTML=''; sheet.k=null; sheet.mode='view'; sheet.pin=null; }
+function gateSheet(){
+ closeSheet();
+ $('#sheetroot').innerHTML=`<div class="scrim" data-act="close"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><button class="x" data-act="close" aria-label="關閉">×</button>
+  <h3 style="font-size:24px;font-weight:900;margin:6px 0 4px">${GATE?'更改簽名頁密碼':'設定簽名頁密碼'}</h3><p style="color:var(--mute);margin:0 0 16px">進學生簽名頁要先輸入這組密碼，至少 6 個字。${GATE?'改了之後舊密碼就不能用，要重新輸入。':''}不要跟後台密碼一樣。</p>
+  <form id="gf"><div class="pw" id="gpb"><input id="gp" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="簽名頁密碼" enterkeyhint="done"></div><div class="lerr" id="gerr"></div><button class="btn pri wide" type="submit">儲存</button></form></div></div>`;
+ $('#gp').focus();
+}
+async function saveGate(f){
+ const pw=$('#gp').value.trim(), b=f.querySelector('button'), E=$('#gerr'); E.textContent='';
+ if(pw.length<6){ $('#gpb').classList.add('bad'); E.textContent='至少要 6 個字'; return; }
+ b.disabled=true; b.innerHTML='<i class="spin"></i>儲存中…';
+ try{ await store.setGate(pw); closeSheet(); toast('簽名頁已上鎖','gold'); render(); }
+ catch(err){ console.error(err); b.disabled=false; b.textContent='儲存'; E.textContent='沒有存成功，再試一次'; }
+}
 function openSheet(k,keep=false){
  const r=REGS[k], s=SEC[k]||{}; if(!r) return;
  if(!keep||sheet.k!==k){ sheet.k=k; sheet.mode='view'; sheet.pin=null; }
  const kv=rows=>`<dl class="kv">${rows.map(([a,b,c])=>`<div><dt>${a}</dt><dd class="${c||''}">${b}</dd></div>`).join('')}</dl>`;
  let pay;
  if(sheet.mode==='pin') pay=`<div class="paybox ok"><div class="pinshow"><small>LOGIN PIN</small><div class="dg">${[...sheet.pin].map((d,i)=>`<b style="--i:${i}">${d}</b>`).join('')}</div><p>請參賽者拍照或記下來，之後用這組 PIN 登入賽程系統</p></div><button class="btn pri wide" style="margin-top:14px" data-act="close">完成</button></div>`;
- else if(r.paid) pay=`<div class="paybox ok"><p>已在 <b>${tm(r.paidAt)}</b> 收到 ${GAME.fee} 元</p>${kv([['登入 PIN',esc(r.pin||'—'),'mono']])}<div class="r2" style="margin-top:12px"><button class="btn" data-act="showpin">顯示 PIN</button><button class="btn red" data-act="unpay">改回未繳</button></div></div>`;
- else if(sheet.mode==='confirm') pay=`<div class="paybox"><p>確定已經收到 <b>${esc(r.name)}</b> 的 <b>${GAME.fee} 元</b>？按下去會產生他的登入 PIN。</p><div class="r2"><button class="btn" data-act="paycancel">取消</button><button class="btn gold" data-act="pay2" ${sheet.busy?'disabled':''}>${sheet.busy?'<i class="spin"></i>處理中':'確定收款'}</button></div></div>`;
+ else if(r.paid&&standby(r)&&sheet.mode!=='confirm') pay=`<div class="paybox ok"><p>已在 <b>${tm(r.paidAt)}</b> 收到 ${WAIT_FEE} 元（候補，沒有上場）</p><div class="r2" style="margin-top:12px"><button class="btn red" data-act="unpay">改回未繳</button><button class="btn gold" data-act="pay1">補位，再收 ${GAME.fee-WAIT_FEE} 元</button></div></div>`;
+ else if(r.paid&&sheet.mode!=='confirm') pay=`<div class="paybox ok"><p>已在 <b>${tm(r.paidAt)}</b> 收到 ${GAME.fee} 元${r.up?'（候補補位上場）':''}</p>${kv([['登入 PIN',esc(r.pin||'—'),'mono']])}<div class="r2" style="margin-top:12px"><button class="btn" data-act="showpin">顯示 PIN</button><button class="btn red" data-act="unpay">改回未繳</button></div></div>`;
+ else if(sheet.mode==='confirm'||sheet.mode==='confirm50') pay=`<div class="paybox"><p>${sheet.mode==='confirm50'?`確定已經收到 <b>${esc(r.name)}</b> 的 <b>${WAIT_FEE} 元</b>？他沒有上場，不會產生登入 PIN。`:`確定${r.paid?'再':'已經'}收到 <b>${esc(r.name)}</b> 的 <b>${r.paid?GAME.fee-WAIT_FEE:GAME.fee} 元</b>？${standby(r)?'他會算進參賽人數，並':'按下去會'}產生他的登入 PIN。`}</p><div class="r2"><button class="btn" data-act="paycancel">取消</button><button class="btn gold" data-act="pay2" ${sheet.busy?'disabled':''}>${sheet.busy?'<i class="spin"></i>處理中':'確定收款'}</button></div></div>`;
+ else if(standby(r)) pay=`<div class="paybox"><p>候補第 ${waitNo(r)} 位，還沒繳費。補位上場收 ${GAME.fee} 元，沒上場收 ${WAIT_FEE} 元。</p><div class="r2"><button class="btn" data-act="pay50">沒上場，收 ${WAIT_FEE} 元</button><button class="btn gold" data-act="pay1">補位，收 ${GAME.fee} 元</button></div></div>`;
  else pay=`<div class="paybox"><p>還沒繳費。收到錢後按下面的按鈕。</p><button class="btn gold wide" data-act="pay1">收到 ${GAME.fee} 元</button></div>`;
  const body=`<div class="grab"></div><button class="x" data-act="close" aria-label="關閉">×</button>
-  <div class="who ${r.paid?'paid':''}"><span class="no">${pad3(r.no)}</span><div><h3>${esc(r.name)}</h3><span class="chip ${r.type==='s'?'cy':''}">${r.type==='s'?'中大壢中學生':'外校朋友'}${signOnly(r)?'・只簽名，不列入參賽人數':''}</span></div></div>
+  <div class="who ${r.paid?'paid':''}"><span class="no">${pad3(r.no)}</span><div><h3>${esc(r.name)}</h3><span class="chip ${r.type==='s'?'cy':''}">${r.type==='s'?'中大壢中學生':'外校朋友'}${signOnly(r)?'・只簽名，不列入參賽人數':''}${waitNo(r)?`・候補第 ${waitNo(r)} 位${r.up?'（已補位）':''}`:''}</span></div></div>
   ${pay}
   <h4>基本資料</h4>
   ${kv(r.type==='s'?[['班級座號',sub(r)],['Email',esc(s.email||'—')],['報名時間',tm(r.at)]]:[['手機',`<a href="tel:${esc(r.phone)}" style="color:var(--cy)">${esc(r.phone)}</a>`],['報名時間',tm(r.at)]])}
@@ -584,7 +615,7 @@ function exportCSV(){
  const L=list(); if(!L.length){ toast('還沒有資料可以匯出','bad'); return; }
  const H=['報名編號','身分','姓名','班級','座號','手機','Email','身分證字號','出生年月日','家長姓名','報名時間','繳費','繳費時間','登入PIN','備註'];
  const keep0=v=>/^0\d+$/.test(String(v))?`="${v}"`:v; // 讓 Excel 不吃掉開頭的 0
- const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?'已繳':'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||''),signOnly(r)?'只交家長同意書，不列入參賽人數':'']; });
+ const R=L.map(r=>{ const s=SEC[r.k]||{}; return [pad3(r.no),r.type==='s'?'壢中生':'外校',r.name,r.cls||'',r.seat||'',keep0(r.phone||''),s.email||'',s.idno||'',s.birth||'',s.parent||'',tm(r.at),r.paid?`已繳 ${got(r)}`:'未繳',r.paidAt?tm(r.paidAt):'',keep0(r.pin||''),signOnly(r)?'只交家長同意書，不列入參賽人數':waitNo(r)?`候補第 ${waitNo(r)} 位${r.up?'，已補位上場':''}`:'']; });
  const cell=v=>{ v=String(v??''); return v.startsWith('="')?v:`"${v.replace(/"/g,'""')}"`; };
  const csv='\ufeff'+[H,...R].map(r=>r.map(cell).join(',')).join('\r\n');
  const d=new Date(); download(URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),`壢中盃報名_${d.getMonth()+1}${pad2(d.getDate())}.csv`);
@@ -609,6 +640,7 @@ function seed(){
 
 /* ================= 事件 ================= */
 document.addEventListener('submit',async e=>{
+ if(e.target.id==='gf'){ e.preventDefault(); return saveGate(e.target); }
  if(e.target.id!=='lf') return; e.preventDefault();
  const pw=$('#pw').value; if(!pw){ $('#pwb').classList.add('bad'); return; }
  const b=$('#lb'); b.disabled=true; b.innerHTML='<i class="spin"></i>登入中…';
@@ -627,8 +659,10 @@ document.addEventListener('click',async e=>{
  else if(a==='logout'){ closeSheet(); await store.logout(); render(); }
  else if(a==='clr'){ q=''; render(); $('#q').focus(); }
  else if(a==='pay1'){ sheet.mode='confirm'; openSheet(k,true); }
+ else if(a==='pay50'){ sheet.mode='confirm50'; openSheet(k,true); }
  else if(a==='paycancel'){ sheet.mode='view'; openSheet(k,true); }
  else if(a==='pay2'){ if(sheet.busy) return; sheet.busy=true; openSheet(k,true);
+  if(sheet.mode==='confirm50'){ try{ await store.pay50(k); toast(`${pad3(r.no)} ${r.name} 已收 ${WAIT_FEE} 元`,'gold'); }catch(err){ toast('收款失敗，再試一次','bad'); } sheet.busy=false; sheet.mode='view'; if(sheet.k===k) openSheet(k,true); return; }
   try{ const pin=await store.pay(k); sheet.busy=false; sheet.mode='pin'; sheet.pin=pin; openSheet(k,true); toast(`${pad3(r.no)} ${r.name} 已收款`,'gold'); }
   catch(err){ sheet.busy=false; sheet.mode='view'; openSheet(k,true); toast(err.message||'收款失敗，再試一次','bad'); } }
  else if(a==='showpin'){ sheet.mode='pin'; sheet.pin=r.pin; openSheet(k,true); }
@@ -643,6 +677,7 @@ document.addEventListener('click',async e=>{
  else if(a==='pdfall') pdfAll();
  else if(a==='csv') exportCSV();
  else if(a==='resetno'){ if(!resetArm){ resetArm=true; render(); setTimeout(()=>{ resetArm=false; render(); },4000); return; } resetArm=false; if(Object.keys(REGS).length) return toast('名單不是空的，不能歸零','bad'); await store.resetNo(); toast('編號已歸零，下一位是 001'); }
+ else if(a==='gate') gateSheet();
  else if(a==='copysign'){ const u=new URL('sign.html',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製學生簽名連結'); }catch(_){ prompt('複製這個連結',u); } }
  else if(a==='copylink'){ const u=new URL('./',location.href).href; try{ await navigator.clipboard.writeText(u); toast('已複製報名頁連結'); }catch(_){ prompt('複製這個連結',u); } }
  else if(a==='seed'){ $('#dp').hidden=true; seed(); store.refresh(); toast('已產生 28 筆假報名'); }

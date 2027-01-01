@@ -57,6 +57,7 @@ input:focus{box-shadow:inset 0 0 0 1.5px var(--cy),0 0 0 4px rgba(63,199,255,.16
 .err:empty{display:none}
 .pri{width:100%;min-height:56px;border-radius:28px;font-weight:900;font-size:18px;color:#03101e;background:linear-gradient(180deg,#9ee6ff,#3fc7ff 55%,#2196dc);box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 10px 26px rgba(63,199,255,.38)}
 .pri:disabled{opacity:.5}
+#pw{font-size:20px;letter-spacing:.08em}
 .done{text-align:center;padding:34px 20px;margin-top:8vh}
 .done h2{font-size:32px;font-weight:900;margin-bottom:8px}
 .done img{width:100%;max-height:150px;object-fit:contain;margin:18px 0;filter:invert(1);opacity:.92}
@@ -67,6 +68,7 @@ input:focus{box-shadow:inset 0 0 0 1.5px var(--cy),0 0 0 4px rgba(63,199,255,.16
 <main id="view"></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
@@ -81,21 +83,48 @@ const ITEMS=[
 ];
 const $=s=>document.querySelector(s), V=$('#view');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let L=null, cur=null, strokes=[], img='', busy=false, fail='';
+let gate=false, L=null, cur=null, strokes=[], img='', busy=false, fail='';
 
-/* 資料層：signers 是公開名單（姓名有遮），stusig 只有後台讀得到 */
-let send;
+/* 資料層：signers 是名單（姓名有遮，要密碼），stusig 只有後台讀得到 */
+let send, enter; // gate = 要先輸入密碼（密碼在後台設定，存在 Firebase，不會寫在網頁裡）
 if(DEMO){
  const K='wc-demo-v1', get=()=>JSON.parse(localStorage.getItem(K)||'{}');
- const pull=()=>{ L=get().signers||{}; if(!cur) list(); };
+ const KP='wc-sign-pw', pull=()=>{ const d=get(); gate=!!d.gate&&localStorage.getItem(KP)!==d.gate; if(gate){ L=null; cur=null; return lock(); } L=d.signers||{}; if(!cur) list(); };
+ enter=pw=>new Promise((ok,no)=>setTimeout(()=>{ if(pw!==get().gate) return no({code:'auth/invalid-credential'}); localStorage.setItem(KP,pw); ok(); pull(); },300));
  send=(k,v,sig)=>new Promise((ok,no)=>setTimeout(()=>{ const d=get(); if(d.secret[k].idno.slice(-4)!==v) return no({code:'permission-denied'}); (d.stusig=d.stusig||{})[k]={v,sig,at:Date.now()}; d.signers[k].done=true; localStorage.setItem(K,JSON.stringify(d)); L=d.signers; ok(); },300));
  setTimeout(pull); addEventListener('storage',pull);
 } else {
- firebase.initializeApp(FBCFG); const db=firebase.firestore();
- db.collection('signers').onSnapshot(s=>{ L={}; s.forEach(d=>L[d.id]=d.data()); if(!cur) list(); },()=>{ fail='名單讀不到，重新整理再試一次'; if(!cur) list(); });
+ // 用獨立的連線名稱，才不會把同一支手機上的後台登入蓋掉
+ const app=firebase.initializeApp(FBCFG,'sign'), db=app.firestore(), auth=app.auth();
+ const bad=()=>{ fail='名單讀不到，重新整理再試一次'; if(!gate&&!cur) list(); };
+ let conf, user, off=null, on='';
+ const check=()=>{
+  if(conf===undefined||user===undefined) return;
+  const need=conf?conf.email:'', open=!need||(user&&user.email===need), key=open?'open:'+need:'lock:'+need;
+  if(key===on) return; on=key; if(off){ off(); off=null; }
+  gate=!open; L=null; cur=null;
+  if(gate) return lock();
+  list(); off=db.collection('signers').onSnapshot(s=>{ L={}; fail=''; s.forEach(d=>L[d.id]=d.data()); if(!cur) list(); },bad);
+ };
+ db.doc('meta/signgate').onSnapshot(d=>{ if(!d.exists&&d.metadata.fromCache) return; conf=d.exists?d.data():null; check(); },bad);
+ auth.onAuthStateChanged(u=>{ user=u; check(); });
+ enter=pw=>auth.signInWithEmailAndPassword(conf.email,pw);
  send=(k,v,sig)=>{ const b=db.batch(); b.set(db.doc('stusig/'+k),{v,sig,at:Date.now()}); b.update(db.doc('signers/'+k),{done:true}); return b.commit(); };
 }
 
+function lock(){
+ V.innerHTML=`<span class="eye">CLPB・壢中盃</span><h1>學生簽名</h1><p class="sub">輸入密碼才能進去。</p>
+ <form id="gf"><div class="glass card"><label>密碼<input id="pw" type="password" autocomplete="current-password" autocapitalize="none" enterkeyhint="go"></label></div>
+ <p class="err" id="err"></p><button class="pri" type="submit">進入</button></form>`;
+}
+document.addEventListener('submit',async e=>{
+ e.preventDefault(); if(busy) return; const i=$('#pw'), b=e.target.querySelector('button'), E=$('#err'); E.textContent='';
+ if(!i.value){ i.classList.add('bad'); i.focus(); return; }
+ busy=true; b.disabled=true; b.textContent='確認中…';
+ try{ await enter(i.value); }
+ catch(x){ i.classList.add('bad'); E.textContent=x.code==='auth/too-many-requests'?'錯太多次了，等一下再試':x.code==='auth/network-request-failed'?'網路怪怪的，再試一次':'密碼不對'; i.select(); }
+ b.disabled=false; b.textContent='進入'; busy=false;
+});
 function list(){
  const A=Object.entries(L||{}).map(([k,r])=>({k,...r})).sort((a,b)=>a.cls.localeCompare(b.cls)||a.seat-b.seat), n=A.filter(r=>r.done).length;
  V.innerHTML=`<span class="eye">CLPB・壢中盃</span><h1>學生簽名</h1>
