@@ -8,6 +8,9 @@ service cloud.firestore {
     function isAdmin() { return request.auth != null && request.auth.token.email == 'admin@clpb-winter.app'; }
     function open() { return request.time < timestamp.date(2027, 1, 5) + duration.value(16, 'h'); }
     function signOpen() { return request.time < timestamp.date(2027, 1, 29) + duration.value(16, 'h'); } // 學生簽名開放到比賽當天
+    // 學生簽名頁的密碼：後台設定後，要用那組密碼登入才看得到名單、才能簽名；還沒設定就不擋
+    function gate() { return /databases/$(database)/documents/meta/signgate; }
+    function signIn() { return isAdmin() || !exists(gate()) || (request.auth != null && request.auth.token.email == get(gate()).data.email); }
     function counter() { return /databases/$(database)/documents/meta/counter; }
     function str(v, lo, hi) { return v is string && v.size() >= lo && v.size() <= hi; }
 
@@ -15,7 +18,7 @@ service cloud.firestore {
     // 有空號就一定先發最小的空號；空號用完才 n+1
     function freeOf(c) { return c.get('free', []); }
     function allocOk(c, a, no) {
-      return no is int && no <= 63 && ( // 63 = 報名人數上限（index.html 的 CAP 要一起改）
+      return no is int && no <= 79 && ( // 79 = 正取 63 + 候補 16（index.html 的 CAP 要一起改）
         (freeOf(c).size() > 0 && no == freeOf(c)[0] && a.n == c.n
           && freeOf(a).size() == freeOf(c).size() - 1 && freeOf(a) == freeOf(c).removeAll([no]))
         || (freeOf(c).size() == 0 && no == c.n + 1 && a.n == no && freeOf(a).size() == 0));
@@ -30,6 +33,11 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/regs/$(request.resource.data.k))
         && allocOk(resource.data, request.resource.data, getAfter(/databases/$(database)/documents/regs/$(request.resource.data.k)).data.no));
       allow create, delete: if isAdmin();
+    }
+
+    match /meta/signgate {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     function validReg(key, d) {
@@ -52,11 +60,11 @@ service cloud.firestore {
       allow create: if open() && validReg(key, request.resource.data);
     }
 
-    // 學生簽名名單（公開，姓名有遮）：由後台建立，學生簽名時只能把 done 改成 true
+    // 學生簽名名單（要簽名頁密碼，姓名有遮）：由後台建立，學生簽名時只能把 done 改成 true
     match /signers/{key} {
-      allow read: if true;
+      allow read: if signIn();
       allow create, delete: if isAdmin();
-      allow update: if isAdmin() || (signOpen()
+      allow update: if isAdmin() || (signOpen() && signIn()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
         && request.resource.data.done == true
         && !exists(/databases/$(database)/documents/stusig/$(key))
@@ -66,7 +74,7 @@ service cloud.firestore {
     // 學生簽名（只有後台讀得到）：身分證末 4 碼要跟報名資料一樣，簽過就不能再改
     match /stusig/{key} {
       allow read, update, delete: if isAdmin();
-      allow create: if signOpen()
+      allow create: if signOpen() && signIn()
         && request.resource.data.keys().hasOnly(['v', 'sig', 'at'])
         && request.resource.data.at is number
         && str(request.resource.data.sig, 100, 400000)
